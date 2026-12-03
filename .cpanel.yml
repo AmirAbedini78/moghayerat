@@ -1,4 +1,4 @@
 ---
 deployment:
   tasks:
-    - /bin/bash deploy/cpanel-preview.sh
+    - /bin/bash deploy/cpanel-live.sh
