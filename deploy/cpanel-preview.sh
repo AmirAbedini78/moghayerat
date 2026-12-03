@@ -17,7 +17,19 @@ while IFS= read -r -d '' item; do
 done
 test -s "$stage/index.html" && test -s "$stage/bank-v11.mjs"
 cp -- "$repo/deploy/preview-account.html" "$stage/account.html"
-sed -i 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' "$stage/index.html"
+private="$base/accounting-private"
+[ ! -L "$private" ]
+mkdir -p -m 0700 "$private"
+[ "$(cd -- "$private" && pwd -P)" = "$base/accounting-private" ]
+[ ! -L "$private/sessions" ]
+mkdir -p -m 0700 "$private/sessions"
+for f in config.php storage.php account-origin.php preview.sqlite; do [ ! -L "$private/$f" ]; done
+(umask 077; cp -- "$repo/deploy/preview-private-config.php" "$private/config.php";
+  cp -- "$repo/accounting-private/storage.php" "$private/storage.php";
+  cp -- "$repo/public/account.php" "$private/account-origin.php")
+cp -- "$repo/deploy/preview-account-entry.php" "$stage/account.php"
+
+sed -i -e 's|<html |<html data-preview-shell="true" |' -e 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' "$stage/index.html"
 printf 'User-agent: *\nDisallow: /\n' > "$stage/robots.txt"
 printf '%s\n' 'Header set X-Robots-Tag "noindex, nofollow"' > "$stage/.htaccess"
 chmod 0755 "$stage"

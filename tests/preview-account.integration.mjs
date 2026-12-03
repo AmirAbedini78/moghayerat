@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+const origin=process.env.TEST_PREVIEW_ORIGIN||'http://127.0.0.1:8766';
+let cookie='',csrf='';
+async function call(action,data){
+ const headers={Cookie:cookie,Origin:origin};
+ if(data!==undefined)headers['Content-Type']='application/json';
+ const response=await fetch(origin+'/account.php?action='+action,{headers,method:data===undefined?'GET':'POST',body:data===undefined?undefined:JSON.stringify({csrf,...data})});
+ const next=response.headers.get('set-cookie');if(next)cookie=next.split(';')[0];
+ const body=await response.json();if(body.csrf)csrf=body.csrf;
+ return {status:response.status,body};
+}
+const guest=await call('session');
+assert.equal(guest.body.preview,true);
+assert.equal(guest.body.user,null);
+assert.equal(guest.body.guest_remaining,2);
+assert.equal((await call('trial',{})).body.remaining,1);
+assert.equal((await call('trial',{})).body.remaining,0);
+assert.equal((await call('trial',{})).status,429);
+assert.equal((await call('history')).status,401);
+const input={email:'smoke-'+Date.now()+'@example.test',password:'Disposable-'+Date.now()+'!A'};
+assert.equal((await call('register',input)).status,200);
+assert.equal((await call('session')).body.user.email,input.email);
+assert.equal((await call('admin')).status,403);
+assert.equal((await call('connection',{label:'test',uri:'not-a-secret'})).status,403);
+assert.equal((await call('save',{record:{title:'Synthetic validation',summary:'No input rows or file names',at:new Date().toISOString(),files:[],columns:[],stats:{matched:2}}})).status,200);
+assert.equal((await call('history')).body.items[0].stats.matched,2);
+assert.equal((await call('logout',{})).status,200);
+assert.equal((await call('session')).body.user,null);
+assert.equal((await call('login',input)).status,200);
+assert.equal((await call('session')).body.user.email,input.email);
+assert.equal((await call('logout',{})).status,200);
+console.log('PASS: isolated guest quota, registration/login, report save/history, role restrictions and logout');

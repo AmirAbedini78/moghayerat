@@ -76,6 +76,9 @@ const mappingKeys=['bank','book'];
 const mappingSources={bank:'صورت‌حساب بانک',book:'دفتر حسابداری'};
 const mappingIcons={bank:'▤',book:'▥'};
 let columnDraft=null;
+let filePairChecked=false;
+let exampleOnly=false;
+let sampleLoading=false;
 function setEditorSide(key){
   for(const name of mappingKeys){$(name+'-map').hidden=key!==name;$('edit-'+name).setAttribute('aria-pressed',String(key===name));}
 }
@@ -261,6 +264,8 @@ async function changeSheet(key,entry,sheet) {
 async function load(key,file) {
   invalidate();
   files[key]=null;
+  filePairChecked=false;
+  if(!sampleLoading)exampleOnly=false;
   const filename=$(key+'-filename');
   if(filename) filename.textContent=file?.name||(key==='bank'?'انتخاب فایل بانک':'انتخاب فایل دفتر');
   const ticket=Symbol();
@@ -513,7 +518,14 @@ function draw() {
   const actions=make('div',undefined,'result-actions');
   const fileEdit=button('ویرایش جدول',openFileEditor,'result-button');
   const reportTools=button('ابزارهای گزارش',()=>$('report-tools').showModal(),'result-button');reportTools.id='report-tools-open';
-  actions.append(detailAction,selectedText,fileEdit,reportTools,assistantAction);
+  const saveStatus=make('p',undefined,'result-selection');saveStatus.setAttribute('role','status');
+  const saveSummary=button('ذخیرهٔ خلاصه در حساب',()=>{
+    if(!bankAudit)return;
+    const record={title:'خلاصهٔ مغایرت‌گیری بانکی',summary:bankAudit.summary,at:bankAudit.at,stats:{...bankAudit.stats},files:[],columns:[]};
+    saveSummary.disabled=true;
+    document.dispatchEvent(new CustomEvent('reconciliation:save-audit',{detail:{record,reply:message=>{saveStatus.textContent=message;saveSummary.disabled=false;}}}));
+  },'result-button');
+  actions.append(detailAction,selectedText,fileEdit,reportTools,saveSummary,assistantAction,saveStatus);
   if (rows.length && !headers) comparisonTable(scroller,rows.slice(page*PAGE,(page+1)*PAGE));
   else if (rows.length) {
     const table=make('table'), row=table.createTHead().insertRow(), body=table.createTBody();
@@ -623,15 +635,23 @@ if (bankTool) {
   $('map-mode').addEventListener('click',()=>{columnDraft.advanced=!columnDraft.advanced;paintMapping();});
   $('map-cancel').addEventListener('click',()=>$('mapping-dialog').close());
   $('mapping-dialog').addEventListener('close',()=>{if(!$('mapping-dialog').open)columnDraft=null;});
-  $('map-confirm').addEventListener('click',()=>{
+  $('map-confirm').addEventListener('click',async()=>{
     if(!columnDraft||!mappingKeys.every(k=>required(columnDraft[k]))){
       $('map-error').textContent='برای هر فایل، ستون تاریخ و مبلغ را مشخص کنید. ستون‌های ضروری باید جدا باشند.';return;
     }
-    for(const k of mappingKeys){files[k].config={...columnDraft[k]};mapping(k,files[k]);}
+    const confirm=$('map-confirm'),draft=columnDraft;
+    if(document.documentElement.dataset.previewShell==='true'&&!exampleOnly&&!filePairChecked){
+      confirm.disabled=true;
+      try{await new Promise((resolve,reject)=>document.dispatchEvent(new CustomEvent('reconciliation:authorize-run',{detail:{resolve,reject}})));filePairChecked=true;}
+      catch(error){$('map-error').textContent=error.message;const go=button('حساب کاربری',()=>{$('mapping-dialog').close();document.dispatchEvent(new Event('reconciliation:open-account'));},'flow-secondary');$('map-error').append(' ',go);return;}
+      finally{confirm.disabled=false;}
+    }
+    if(!$('mapping-dialog').open||columnDraft!==draft)return;
+    for(const k of mappingKeys){files[k].config={...draft[k]};mapping(k,files[k]);}
     $('mapping-dialog').close();start();
   });
   $('demo').addEventListener('click',async()=>{
-    const demo=$('demo');demo.disabled=true;
+    const demo=$('demo');demo.disabled=true;sampleLoading=true;
     try {
       for(const key of ['bank','book']) $(key+'-file').value='';
       const bank='تاریخ,مبلغ,شماره پیگیری,شرح\n۱۴۰۵/۰۸/۲۵,۳۰۰۰۰,۴۴۱,واریز مشتری\n۱۴۰۵/۰۸/۲۶,-۳۰۰۰,,کارمزد\n۱۴۰۵/۰۸/۲۶,۱۱۰۰۰,,واریز فروش\n۱۴۰۵/۰۸/۲۷,۱۱۰۰۰,,واریز فروش دوم\n۱۴۰۵/۰۸/۲۸,۹۰۰۰,۷۰۲,واریز مشتری\n۱۴۰۵/۰۸/۲۹,-۲۵۰۰۰۰۰,910,پرداخت به تأمین‌کننده\n';
@@ -639,8 +659,8 @@ if (bankTool) {
       await Promise.all([load('bank',new File([bank],'نمونهٔ بانک.csv')),load('book',new File([book],'نمونهٔ دفتر.csv'))]);
       for(const key of ['bank','book']) initColumns(files[key],key,1,false);
       for(const key of ['bank','book']) mapping(key,files[key]);
-      $('date-window').value='3';showColumnEditor();
-    } finally { demo.disabled=false; }
+      exampleOnly=true;$('date-window').value='3';showColumnEditor();
+    } finally { sampleLoading=false;demo.disabled=false; }
   });
 } else {
   function refreshTemplate() {

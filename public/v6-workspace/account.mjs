@@ -1,5 +1,7 @@
 import {json,el,showAudit,exportLog} from './audit.mjs';
-const $=id=>document.getElementById(id);
+export function mountAccount(root) {
+const $=id=>root.querySelector('#'+id);
+let loading;
 const message=$('account-message');
 const auth=$('authentication');
 const adminForm=$('provider-settings');
@@ -70,18 +72,16 @@ adminForm.elements.key.oninput=()=>{discovered=[];renderModels([]);};
 adminForm.elements.route.onchange=()=>{discovered=[];renderModels([]);};
 async function init() {
   session=await api('session');
+  if(root.classList.contains('account-shell'))document.body.classList.toggle('signed-in',!!session.user);
   $('account-tools').hidden=!session.user;
   auth.hidden=!!session.user;
-  message.textContent='';
-  document.body.classList.toggle('signed-in',!!session.user);
-  document.querySelector('.account-intro').hidden=!!session.user;
-  document.querySelector('.section-title').hidden=!!session.user;
+  message.textContent=session.preview?'این حساب آزمایشی است. برای ورود یا ثبت‌نام فقط از ایمیل نمونه با پسوند @example.test و رمزی تازه استفاده کنید.':'';
+  if(session.preview) $('connection-form').hidden=true;
+  const intro=root.querySelector('.account-intro');if(intro)intro.hidden=!!session.user;
+  const title=root.querySelector('.section-title');if(title)title.hidden=!!session.user;
   if (!session.user) return;
   $('identity').textContent=session.user.email;
   $('admin-panel').hidden=!session.admin;
-  document.body.classList.toggle('signed-in',!!session.user);
-  document.querySelector('.account-intro').hidden=!!session.user;
-  document.querySelector('.section-title').hidden=!!session.user;
   switchPanel(session.admin?'models':'history');
   if (session.admin) {
     {const info=await api('admin');settings=info.providers;serviceEnabled=info.enabled;renderService();}
@@ -90,7 +90,7 @@ async function init() {
   await history();
 }
 function report(error) {
-  message.textContent=error instanceof SyntaxError ? 'پاسخ پنل معتبر نیست. تنظیمات PHP میزبان را بررسی کنید.' : error.message;
+  message.textContent=error instanceof SyntaxError ? 'ارتباط با پنل حساب برقرار نشد. کمی بعد دوباره تلاش کنید.' : error.message;
 }
 auth.onsubmit=async event=>{
   event.preventDefault();
@@ -120,7 +120,6 @@ adminForm.onsubmit=async event=>{
     $('provider-state').textContent='کلید و مدل‌های انتخابی ذخیره شدند. برای اطمینان، تولید پاسخ را تست کنید.';
   } catch(error){$('provider-state').textContent=error.message;}
 };
-init().catch(report);
 
 const connectionForm=$('connection-form');
 const connectionStatus=$('connection-state');
@@ -141,10 +140,16 @@ connectionForm.onsubmit=async event=>{
 };
 
 function switchPanel(name){
-  document.querySelectorAll('[data-view]').forEach(node=>node.hidden=node.dataset.view!==name||(node.id==='admin-panel'&&!session?.admin));
-  document.querySelectorAll('[data-panel]').forEach(button=>{button.hidden=button.dataset.panel==='models'&&!session?.admin;button.setAttribute('aria-pressed',String(button.dataset.panel===name));});
+  root.querySelectorAll('[data-view]').forEach(node=>node.hidden=node.dataset.view!==name||(node.id==='admin-panel'&&!session?.admin));
+  root.querySelectorAll('[data-panel]').forEach(button=>{button.hidden=button.dataset.panel==='models'&&!session?.admin;button.setAttribute('aria-pressed',String(button.dataset.panel===name));});
 }
-document.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>switchPanel(button.dataset.panel));
-$('model-search').oninput=event=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.model-option').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));};
+root.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>switchPanel(button.dataset.panel));
+$('model-search').oninput=event=>{const q=event.target.value.toLowerCase();root.querySelectorAll('.model-option').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));};
 function renderService(){$('service-status').textContent=serviceEnabled?'● سرویس AI فعال است':'○ سرویس AI متوقف است';$('service-toggle').textContent=serviceEnabled?'توقف سرویس':'فعال‌کردن سرویس';}
 $('service-toggle').onclick=async()=>{try{const r=await api('service',{csrf:session.csrf,enabled:!serviceEnabled});serviceEnabled=r.enabled;renderService();}catch(error){report(error);}};
+
+function refresh(){if(!loading)loading=init().catch(report).finally(()=>{loading=null;});return loading;}
+refresh();
+return {refresh,async trial(){if(loading)await loading;if(!session)throw Error('ارتباط با حساب آزمایشی برقرار نشد.');const response=await api('trial',{csrf:session.csrf});return response.remaining;},async save(record){if(loading)await loading;if(!session?.user)return false;await api('save',{csrf:session.csrf,record});history().catch(report);return true;}};
+}
+const standalone=document.querySelector('body.account-page .account-shell');if(standalone)mountAccount(standalone);

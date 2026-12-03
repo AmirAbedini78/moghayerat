@@ -10,11 +10,12 @@
 <link rel="stylesheet" href="./reconciliation-design.css?v=design3">
 <link rel="stylesheet" href="./reconciliation-result.css?v=flow1">
 <link rel="stylesheet" href="./reconciliation-flow.css?v=flow1">
+<link rel="stylesheet" href="./reconciliation-account.css?v=inline2">
 </head>
 <body class="bank-page" data-tool="bank">
 <a class="skip-workspace" href="#main-content">رفتن به محتوای اصلی</a>
 <a class="skip" href="#workspace">رفتن به ابزار</a>
-<header class="top"><div class="container bar"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><button id="help-open" type="button" class="flow-link">راهنما</button><a class="account-link" href="./account.html">ورود / حساب کاربری</a></div></header>
+<header class="top"><div class="container bar"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><button id="help-open" type="button" class="flow-link">راهنما</button><button class="account-link" id="inline-account-open" type="button" aria-haspopup="dialog">حساب کاربری</button></div></header>
 <main class="container" id="main-content" tabindex="-1">
 
 <section class="bank-intro" id="upload-view" aria-labelledby="intro-title">
@@ -78,6 +79,57 @@
 <dialog class="flow-dialog" id="reconciliation-help" aria-labelledby="help-title">
 <header class="flow-dialog-head"><div><p>میز حساب · راهنما</p><h2 id="help-title">راهنمای مغایرت‌گیری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن راهنما">×</button></form></header>
 <div class="flow-dialog-body"><ol class="flow-help-steps"><li><strong>فایل بانک و دفتر را انتخاب کنید.</strong><p>هر فایل می‌تواند اکسل یا CSV، حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده باشد.</p></li><li><strong>ستون‌های تاریخ و مبلغ را تأیید کنید.</strong><p>مبلغ می‌تواند یک ستون علامت‌دار یا دو ستون دریافت و پرداخت باشد. شناسهٔ پیگیری و شرح اختیاری‌اند.</p></li><li><strong>اختلاف‌ها را بررسی کنید.</strong><p>ابتدا شناسه و مبلغ یکسان بررسی می‌شود؛ بعد، ردیف‌های یکتای هم‌مبلغ و هم‌تاریخ. پیشنهادهای مبهم تطبیق قطعی نیستند.</p></li></ol></div></dialog>
+<dialog class="flow-dialog flow-wide" id="inline-account" aria-labelledby="inline-account-title">
+<header class="flow-dialog-head"><div><p>میز حساب · فضای کاری</p><h2 id="inline-account-title">حساب کاربری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن حساب کاربری">×</button></form></header>
+<div id="inline-account-body" class="flow-dialog-body"><section class="account-inline-real" hidden>  <p id="account-message" role="status">در حال بررسی نشست…</p>
+  <form id="authentication" class="card main-card auth-card" hidden>
+    <label>آدرس ایمیل<input name="email" type="email" required autocomplete="email" maxlength="254" dir="ltr"></label>
+    <label>رمز عبور<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="current-password" dir="ltr"></label>
+    <div class="audit-actions">
+      <button class="primary" name="action" value="login">ورود</button>
+      <button class="secondary" name="action" value="register">ایجاد حساب جدید</button>
+    </div>
+  </form>
+  <section id="account-tools" hidden>
+<nav class="panel-tabs" aria-label="بخش‌های پنل"><button type="button" data-panel="models" aria-pressed="true">✦ مدل‌ها و کلیدها</button><button type="button" data-panel="connection" aria-pressed="false">◎ مسیر اتصال</button><button type="button" data-panel="history" aria-pressed="false">▤ گزارش‌های من</button><button type="button" data-panel="usage">اشتراک و اعتبار</button></nav><section class="card main-card" id="connection-panel" data-view="connection" hidden>
+<div class="panel-heading"><span class="step-number">◎</span><div><h2>مسیر اتصال شخصی</h2><p>این مسیر بین سرور سایت و ارائه‌دهندهٔ مدل استفاده می‌شود.</p></div></div>
+<p>VLESS، VMess و Shadowsocks با موتور سازگار سرور پردازش می‌شوند؛ آماده‌بودن موتور را پیش از تست بررسی کنید. MTProto تلگرام برای اتصال عمومی وب مناسب نیست.</p>
+<form id="connection-form">
+<label>نام اتصال<input name="label" maxlength="60" required value="اتصال شخصی"></label>
+<label>لینک اتصال<textarea name="uri" maxlength="4096" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="vless://… یا vmess://… یا ss://…"></textarea></label>
+<button class="primary">ذخیره کانفیگ</button>
+</form>
+<button type="button" class="secondary" id="connection-runtime">بررسی قابلیت اجرای میزبان</button>
+<p id="connection-state" role="status"></p>
+<p>پس از ذخیره، از پنجره وضعیت اتصال، مسیر «کانفیگ شخصی حساب من» و آزمون تولید پاسخ را انتخاب کنید.</p>
+</section>
+    <div class="studio-top"><p id="identity" dir="ltr"></p><button id="logout" type="button" class="secondary">خروج</button></div>
+    <section id="admin-panel" data-view="models" class="card main-card" hidden>
+      <div class="panel-heading"><span class="step-number">✦</span><div><h2>مرکز اتصال مدل‌ها</h2><p>سه مرحله تا اتصال: بررسی کلید، انتخاب مدل، تست و ذخیره.</p></div></div>
+<ol class="setup-steps"><li>۱ <span>بررسی کلید</span></li><li>۲ <span>انتخاب مدل‌ها</span></li><li>۳ <span>تست و اتصال</span></li></ol>
+<div class="service-bar"><span id="service-status">در حال بررسی سرویس</span><button type="button" id="service-toggle" class="ghost">تغییر وضعیت سرویس</button></div>
+      <p>در صورت ذخیره، کلید جدید جایگزین کلید قبلی همین ارائه‌دهنده می‌شود. کلید ذخیره‌شده نمایش داده نمی‌شود.</p>
+      <form id="provider-settings" class="studio-fields">
+        <label>ارائه‌دهنده<select name="provider"><option value="groq">Groq</option><option value="xai">Grok (xAI)</option><option value="gemini">Gemini</option></select></label>
+        <label>کلید API<input name="key" type="password" maxlength="512" autocomplete="off" dir="ltr"></label>
+        <label>مسیر اتصال<select name="route"><option value="direct">مستقیم از سرور</option><option value="personal">کانفیگ شخصی حساب من</option></select></label>
+        <button type="button" id="provider-discover" class="secondary">بررسی کلید و دریافت مدل‌ها</button>
+        <div class="model-stage"><div class="studio-top"><h3>مدل‌های دریافت‌شده</h3><span id="model-count">۰ انتخاب</span></div><label>جست‌وجوی مدل<input id="model-search" type="search" placeholder="جست‌وجو در مدل‌ها…" autocomplete="off"></label><select name="models" multiple hidden aria-hidden="true" tabindex="-1"></select><div id="model-options" class="model-options"><p class="empty-state">ابتدا کلید را بررسی کنید تا مدل‌های واقعی این سرویس نمایش داده شوند.</p></div></div>
+        <p id="model-help">حداکثر ۳۰ مدل انتخاب کنید. دریافت فهرست و تولید پاسخ دو آزمون جدا هستند؛ هر مدل را پیش از استفاده تست کنید.</p>
+        <label>مدل برای تست<select name="test_model" dir="ltr"></select></label>
+        <button type="button" id="provider-test" class="secondary">تست اتصال و تولید پاسخ</button>
+        <button class="primary">ذخیره و اتصال مدل‌های انتخابی</button>
+      </form>
+      <p id="provider-state" class="test-result" role="status" aria-live="polite"></p>
+    </section>
+    <section data-view="history" hidden class="card main-card">
+      <h2>تاریخچه عملیات</h2>
+      <div id="history"></div>
+      <button id="history-more" type="button" class="secondary" hidden>گزارش‌های قدیمی‌تر</button>
+    </section>
+<section class="card main-card" data-view="usage" hidden><h3>اشتراک و اعتبار</h3><div class="account-plans"><section><h4>مهمان</h4><p>آزمایش مغایرت‌گیری در همین صفحه؛ بدون ذخیره در حساب.</p></section><section><h4>حساب کاربری</h4><p>گزارش‌های من و مسیر اتصال شخصی.</p></section><section><h4>اشتراک میز حساب</h4><p>دسترسی به ابزارهای ایجنت پس از راه‌اندازی اشتراک.</p></section><section><h4>کلید شخصی</h4><p>اتصال مستقیم به ارائه‌دهنده، جدا از ابزارهای اشتراکی میز حساب. مصرف تابع حساب ارائه‌دهنده است.</p></section></div><p class="account-roadmap">خرید اشتراک، اعتبار معرفی، ثبت ایده برای بررسی و کلید شخصی هنوز در این نسخه فعال نیستند.</p></section>
+  </section>
+</section><section id="account-demo" hidden><p id="account-preview-notice" class="account-preview-badge">حساب آزمایشی · جدا از سایت اصلی</p><p>نمونهٔ داخلی رایگان است. برای فایل‌های خودتان، هر نشست مهمان دو اجرا دارد. برای تست ورود فقط از ایمیل با پسوند @example.test و رمزی تازه استفاده کنید.</p></section></div></dialog>
 </main>
 <footer><div class="container foot"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
   <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>✓ بارگذاری فایل‌ها</span><strong aria-current="step">۲ تنظیم ستون‌ها</strong><span>۳ نتیجه</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
@@ -85,6 +137,6 @@
   <div id="map-body"></div><p id="map-error" role="alert"></p>
   <footer class="map-footer"><button id="map-confirm" type="button">تأیید و بررسی</button><button id="map-mode" type="button">تنظیم پیشرفته در جدول</button></footer>
 </dialog>
-<dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><a href="./account.html">ورود برای نگهداری گزارش‌ها ←</a></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
+<dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><button id="guest-account-open" type="button" class="flow-link">حساب کاربری و گزارش‌ها</button></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
 <dialog aria-labelledby="settings-title" id="settings"><form method="dialog"><button aria-label="بستن" class="ghost close">×</button></form><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></dialog>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=result2" type="module"></script><script type="module" src="./service-account-v11.mjs"></script></body></html>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=inline2" type="module"></script><script type="module" src="./service-account-v11.mjs"></script><script type="module" src="./reconciliation-account.mjs?v=inline2"></script></body></html>

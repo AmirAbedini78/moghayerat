@@ -1,0 +1,18 @@
+.bank-page #inline-account{width:min(53rem,calc(100vw - 1.5rem))}
+.bank-page #inline-account .flow-dialog-body{padding:1rem}
+.bank-page #inline-account :is(input:not([type=checkbox]),textarea,select:not([hidden])){display:block;width:100%;margin-block:.3rem .6rem;border:1px solid #b9d1df;border-radius:.55rem;background:white;color:#0c3049;padding:.52rem .6rem;font:inherit;box-sizing:border-box}
+.bank-page #inline-account label{display:block;margin:.4rem 0;color:#133650;font-size:.88rem}
+.bank-page #inline-account .main-card{width:100%;min-width:0;margin:.55rem 0;padding:.85rem;border:1px solid #cfe0e7;background:#fff;box-shadow:none}
+.bank-page #inline-account .main-card h2{color:#102b40;font-size:1.04rem}
+.bank-page #inline-account .panel-tabs,.bank-page #inline-account .account-demo-roles,.bank-page #inline-account .audit-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+.bank-page #inline-account :is(.panel-tabs,.account-demo-roles) button{padding:.37rem .65rem;background:#fff;border:1px solid #b5cfd7;border-radius:.55rem;color:#005e58;font:inherit;font-size:.84rem;cursor:pointer}
+.bank-page #inline-account :is(.panel-tabs,.account-demo-roles) button[aria-pressed=true]{background:#006b64;color:#fff;border-color:#006b64;font-weight:700}
+.bank-page #inline-account :is(.primary,.secondary,.ghost){margin:.2rem 0}
+.bank-page #inline-account .account-preview-badge{display:inline-block;background:#e1f1f3;border-radius:99px;color:#245a61;padding:.2rem .65rem;font-size:.77rem}
+.bank-page #inline-account .account-demo-content,.bank-page #inline-account .account-roadmap{padding:.65rem;background:#eaf5fa;border:1px solid #d5e6ef;border-radius:.6rem;color:#285368}
+.bank-page #inline-account .studio-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.bank-page #inline-account .account-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.bank-page #inline-account .account-plans section{background:#f6fafc;border:1px solid #d5e6ed;border-radius:.6rem;padding:.5rem}
+.bank-page #inline-account .account-plans h4{margin:.14rem 0;color:#006359}
+.bank-page #inline-account .setup-steps{display:flex;gap:.8rem;flex-wrap:wrap}
+.bank-page #inline-account .model-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.25rem;max-height:13rem;overflow:auto}

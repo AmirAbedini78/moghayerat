@@ -12,7 +12,7 @@ function result(array $data, int $status=200): never {
 }
 function fail(string $message,int $status=400): never { result(['message'=>$message],$status); }
 
-$private = getenv('BCSRP_PRIVATE_DIR') ?: dirname(__DIR__).'/accounting-private';
+$private = defined('BCSRP_PREVIEW_PRIVATE_DIR') ? BCSRP_PREVIEW_PRIVATE_DIR : (getenv('BCSRP_PRIVATE_DIR') ?: dirname(__DIR__).'/accounting-private');
 $action = $_GET['action'] ?? 'session';
 try {
     if (!is_readable($private.'/config.php') || !is_readable($private.'/storage.php')) {
@@ -20,14 +20,16 @@ try {
     }
     $config = require $private.'/config.php';
     $config['database'] ??= $private.'/accounting.sqlite';
-    if (is_readable($private.'/admin-local.php')) $config=array_replace($config,require $private.'/admin-local.php');
+    $preview = defined('BCSRP_PREVIEW_PRIVATE_DIR') && !empty($config['preview_mode']);
+    if (!$preview && is_readable($private.'/admin-local.php')) $config=array_replace($config,require $private.'/admin-local.php');
     require $private.'/storage.php';
     $db = accountingDb($config);
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     if (!$secure && !($config['local_http'] ?? false)) fail('حساب کاربری فقط روی HTTPS در دسترس است.',403);
     ini_set('session.use_strict_mode','1');
     ini_set('session.use_only_cookies','1');
-    session_name('BCSRP_ACCOUNT');
+    if ($preview) session_save_path($private.'/sessions');
+    session_name($preview?'BCSRP_PREVIEW_ACCOUNT':'BCSRP_ACCOUNT');
     session_set_cookie_params(['path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
     session_start();
     if (time() - ($_SESSION['seen'] ?? time()) > 7200) {
@@ -40,12 +42,13 @@ try {
     $adminEmail = strtolower($config['admin_email'] ?? '');
     $isAdmin = $adminEmail !== '' && ($user['email'] ?? null) === $adminEmail &&
         hash_equals(hash('sha256',$config['admin_password_hash'] ?? ''),$_SESSION['admin_token'] ?? '');
-    require $private.'/transport.php';
-    require_once $private.'/vendor.php';
+    if ($preview && !in_array($action, ['session','connection','history','register','login','logout','save','trial'],true)) fail('این قابلیت در پیش‌نمایش غیرفعال است.',403);
+    if (!$preview) {require $private.'/transport.php';require_once $private.'/vendor.php';}
     function providerReady(array $setting): bool {return !empty($setting['key']) && !empty($setting['models']);}
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
     if ($method==='GET' && $action==='connection') {
         if (!$user) fail('ابتدا وارد حساب شوید.',401);
+        if ($preview) result(['profile'=>null,'runtime'=>['error'=>'مسیرهای واقعی در پیش‌نمایش غیرفعال‌اند.']]);
         $uri=profileSecret($db,$user['id']);
         $stmt=$db->prepare('SELECT label,updated_at FROM connection_profiles WHERE user_id=?');
         $stmt->execute([$user['id']]);
@@ -54,7 +57,7 @@ try {
             'runtime'=>pythonTransport(['capabilities'=>true],$config)]);
     }
     if ($method==='GET' && $action==='session') {
-        result(['user'=>$user,'admin'=>$isAdmin,'csrf'=>$csrf]);
+        result(['user'=>$user,'admin'=>$isAdmin,'csrf'=>$csrf,'preview'=>$preview,'guest_remaining'=>$preview&&!$user?max(0,2-(int)($_SESSION['trial_runs']??0)):null]);
     }
     if ($method==='GET' && $action==='history') {
         if (!$user) fail('ابتدا وارد حساب شوید.',401);
@@ -87,6 +90,13 @@ try {
     $body=json_decode($raw,true,10);
     if (!is_array($body) || !is_string($body['csrf']??null) || !hash_equals($csrf,$body['csrf'])) fail('نشست منقضی شده است. صفحه را تازه کنید.',403);
 
+    if ($preview && $action==='trial') {
+        if ($user) result(['remaining'=>null]);
+        $used=(int)($_SESSION['trial_runs']??0);
+        if ($used>=2) fail('دو نوبت آزمایشی این نشست تمام شد. برای ادامه وارد حساب آزمایشی شوید.',429);
+        $_SESSION['trial_runs']=$used+1;
+        result(['remaining'=>1-$used]);
+    }
     if ($action==='login' || $action==='register') {
         $key=hash('sha256',$_SERVER['REMOTE_ADDR']??'');
         $hour=intdiv(time(),3600);
@@ -103,6 +113,7 @@ try {
             fail('ایمیل معتبر و رمز ۱۲ تا ۷۲ بایتی وارد کنید.');
         }
         $email=strtolower(trim($email));
+        if ($preview&&!str_ends_with($email,'@example.test')) fail('در پیش‌نمایش فقط ایمیل نمونه با پسوند @example.test پذیرفته می‌شود. از رمز حساب واقعی استفاده نکنید.',422);
         $admin=$email===$adminEmail;
         if ($action==='register') {
             if ($admin) fail('ساخت حساب با این ایمیل ممکن نیست.',409);
@@ -131,6 +142,7 @@ try {
         result(['ok'=>true]);
     }
     if ($action==='connection') {
+        if ($preview) fail('در پیش‌نمایش ذخیرهٔ اطلاعات اتصال مجاز نیست.',403);
         $uri=$body['uri']??null; $label=$body['label']??'اتصال شخصی';
         if (!is_string($uri)||!is_string($label)||strlen($label)>160) fail('ورودی اتصال معتبر نیست.');
         try {$meta=profileMetadata($uri);} catch (Throwable $error) {
