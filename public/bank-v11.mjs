@@ -1,3 +1,4 @@
+import {guideAnswer} from './reconciliation-guide.mjs';
 import {comparisonRows} from './reconciliation-comparison.mjs';
 import {SheetEditor} from './sheet-editor.mjs';
 import {latin,label,normalize,reconcile} from './engine.mjs';
@@ -49,6 +50,7 @@ function invalidate() {
   current=null; result=null; manual.clear();
   $('results').hidden=true;$('match-status').textContent='';
   $('answer').hidden=true;
+  const assistant=$('result-assistant');if(assistant){assistant.hidden=true;assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';}
 }
 function stored(key,fallback) {
   try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
@@ -76,6 +78,7 @@ function columnOverview(){
   if(!root || !advanced)return;
   const entries=['bank','book'].map(k=>files[k]);
   root.hidden=!entries.some(e=>e?.config);
+  $('file-review').hidden=root.hidden;
   advanced.hidden=!advancedColumns;
   if(root.hidden){root.replaceChildren();return;}
   const top=make('div',undefined,'columns-banner');
@@ -172,6 +175,9 @@ async function changeSheet(key,entry,sheet) {
 async function load(key,file) {
   invalidate();
   files[key]=null;
+  const filename=$(key+'-filename');
+  if(filename) filename.textContent=file?.name||(key==='bank'?'انتخاب فایل بانک':'انتخاب فایل دفتر');
+  columnOverview();
   const ticket=Symbol();
   pending[key]=ticket;
   $(key+'-map').replaceChildren();
@@ -254,7 +260,7 @@ function manualSelect(a) {
   return wrapper;
 }
 function draw() {
-  const root=$('results');root.hidden=false;
+  const root=$('results');root.hidden=false;$('result-assistant').hidden=false;
   const header=make('div',undefined,'result-top');
   const download=button('دانلود گزارش XLSX',async()=>{
     download.disabled=true;
@@ -420,6 +426,12 @@ async function exportReport() {
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 if (bankTool) {
+  $('report-guide').addEventListener('submit', event=>{
+    event.preventDefault();
+    const out=$('guide-answer');
+    out.textContent=result?guideAnswer($('report-question').value,result,current,comparisonRows(result,current)):'ابتدا تطبیق را اجرا کنید.';
+    out.hidden=false;
+  });
   for(const key of ['bank','book']) {
     $(key+'-file').addEventListener('change',async event=>{
       const chosen=event.target.files[0];
