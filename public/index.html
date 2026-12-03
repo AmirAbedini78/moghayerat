@@ -8,6 +8,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مغایرت‌گیری بانکی میز حساب","description":"تطبیق صورت‌حساب بانکی و دفتر حسابداری از فایل اکسل یا CSV","url":"https://moghayerat.bcsrp.ir/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fa"}</script>
 <link rel="stylesheet" href="./reconciliation-review.css?v=design3">
 <link rel="stylesheet" href="./reconciliation-design.css?v=design3">
+<link rel="stylesheet" href="./reconciliation-result.css?v=result2">
 </head>
 <body class="bank-page" data-tool="bank">
 <a class="skip-workspace" href="#main-content">رفتن به محتوای اصلی</a>
@@ -38,13 +39,14 @@
 </section>
 <section class="workspace">
 
-<div class="card results" hidden="" id="results" tabindex="-1"></div><details class="assistant-disclosure" id="result-assistant" hidden><summary><span aria-hidden="true">✦</span> دستیار حسابداری <small>دربارهٔ نتیجه بپرسید</small></summary>
-  <aside aria-labelledby="ai-title" class="card assistant">
+<div class="card results" hidden id="results" tabindex="-1"></div><details id="result-assistant" hidden><summary class="sr-only">دستیار حسابداری</summary>
+  <aside aria-labelledby="ai-title" class="report-assistant-panel">
     <div class="report-assistant-header"><h2 id="ai-title">✦ دستیار حسابداری</h2><button id="assistant-close" type="button" aria-label="بستن دستیار">×</button></div>
-    <p>راهنمای گزارش بر اساس نتیجهٔ همین تطبیق پاسخ می‌دهد. سؤال و فایل‌ها در مرورگر می‌مانند.</p>
-    <form id="report-guide"><label for="report-question">سؤال شما</label><textarea id="report-question" rows="2" maxlength="240" placeholder="مثلاً: چند ردیف فقط در بانک است؟" required></textarea><button class="secondary">پاسخ از همین گزارش</button></form>
-    <div class="report-quick" aria-label="سؤال‌های پیشنهادی"><button type="button">خلاصهٔ نتیجه</button><button type="button">اختلاف مبلغ</button><button type="button">موارد تکراری</button></div>
-    <div class="answer" id="guide-answer" role="status" hidden></div>
+
+    <form id="report-guide"><label class="sr-only" for="report-question">سؤال شما</label><textarea id="report-question" rows="2" maxlength="240" placeholder="دربارهٔ نتیجه بپرسید…" required></textarea><button aria-label="پاسخ از همین گزارش" title="پاسخ از همین گزارش" type="submit">↖</button></form>
+    <div class="report-quick" aria-label="سؤال‌های پیشنهادی"><button type="button">خلاصهٔ نتیجه</button><button type="button">چرا این ردیف مغایرت دارد؟</button><button type="button">موارد تکراری</button></div>
+    <div class="answer" id="guide-answer" role="status" hidden></div><button id="guide-source" class="result-button" type="button" hidden>دیدن ردیف منبع ↗</button>
+    <p class="report-privacy">ⓘ فایل‌ها در مرورگر می‌مانند.</p>
     <details class="ai-options"><summary>تحلیل با مدل هوش مصنوعی</summary><p>در این حالت فقط شمار ردیف‌ها و موضوع انتخابی ارسال می‌شود، نه فایل و نه متن سؤال بالا.</p>
       <label>موضوع سؤال<select id="question"><option value="overview">خلاصهٔ نتیجه چیست؟</option><option value="unmatched">اختلاف‌ها را از کجا بررسی کنم؟</option><option value="duplicate">چطور موارد تکراری را بررسی کنم؟</option></select></label>
       <div class="model-grid"><label>ارائه‌دهنده<select id="provider"><option value="auto">خودکار</option><option value="groq">Groq</option><option value="gemini">Gemini</option></select></label><label>مدل<select id="model"><option value="">پیش‌فرض</option></select></label></div>
@@ -65,4 +67,4 @@
 </dialog>
 <dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><a href="./account.html">ورود برای نگهداری گزارش‌ها ←</a></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
 <dialog aria-labelledby="settings-title" id="settings"><form method="dialog"><button aria-label="بستن" class="ghost close">×</button></form><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></dialog>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=design3" type="module"></script><script type="module" src="./service-account-v11.mjs"></script></body></html>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=result2" type="module"></script><script type="module" src="./service-account-v11.mjs"></script></body></html>
