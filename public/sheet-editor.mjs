@@ -8,9 +8,10 @@ export function evaluateExpression(expression,getCell) {
 }
 
 export class SheetEditor {
-  constructor(table,mount,{onChange=()=>{},reference=null}={}) {
+  constructor(table,mount,{onChange=()=>{},reference=null,headerControl=null}={}) {
     this.table=table;this.mount=mount;this.onChange=onChange;this.reference=reference;
     this.undoStack=[];this.redoStack=[];this.log=[];this.page=0;this.selection=null;
+    this.headerControl=headerControl;
     this.render();
   }
   raw(value) {return value instanceof ExcelFormula?'='+value.expression:String(value??'');}
@@ -77,7 +78,7 @@ export class SheetEditor {
     grid.setAttribute('aria-label','ویرایشگر '+this.table.name);
     const header=grid.createTHead().insertRow();
     header.append(el('th','ردیف'));
-    this.table.headers.forEach((name,c)=>header.append(el('th',columnName(c)+' · '+name)));
+    this.table.headers.forEach((name,c)=>{const cell=el('th',columnName(c)+' · '+name);cell.scope='col';const control=this.headerControl?.(c);if(control)cell.append(control);header.append(cell);});
     const body=grid.createTBody(),size=40;
     this.table.rows.slice(this.page*size,(this.page+1)*size).forEach((row,offset)=>{
       const r=this.page*size+offset,tr=body.insertRow();

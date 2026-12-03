@@ -67,6 +67,34 @@ function initColumns(entry,key,header,loadMemory=true) {
     calendar:'auto',unit:/تومان/.test(entry.headers[guess.amount]??'')?'toman':'rial',flip:false,...memory};
   entry.config.header=String(header);
 }
+const columnRoles={date:'تاریخ',amount:'مبلغ',credit:'واریز',debit:'برداشت',ref:'شمارهٔ پیگیری',desc:'شرح'};
+const rolesFor=c=>['date',...(c.type==='split'?['credit','debit']:['amount']),'ref','desc'];
+let advancedColumns=false;
+function columnOverview(){
+  const root=$('column-overview'), advanced=$('advanced-columns');
+  if(!root || !advanced)return;
+  const entries=['bank','book'].map(k=>files[k]);
+  root.hidden=!entries.some(e=>e?.config);
+  advanced.hidden=!advancedColumns;
+  if(root.hidden){root.replaceChildren();return;}
+  const top=make('div',undefined,'columns-banner');
+  const title=make('h3','پیشنهاد خودکار ستون‌ها');title.id='column-title';
+  const toggle=button(advancedColumns?'بستن تنظیم پیشرفته':'تنظیم پیشرفته در جدول',()=>{advancedColumns=!advancedColumns;columnOverview();root.querySelector('button').focus();});
+  toggle.setAttribute('aria-expanded',String(advancedColumns));toggle.setAttribute('aria-controls','advanced-columns');
+  top.append(title,toggle);
+  const grid=make('div',undefined,'column-pairs');
+  const names=make('div',undefined,'column-pair source-titles');names.append(make('strong','صورت‌حساب بانک'),make('span','نقش ستون'),make('strong','دفتر حسابداری'));grid.append(names);
+  const roles=Object.keys(columnRoles).filter(role=>entries.some(e=>e?.config&&rolesFor(e.config).includes(role)&&((!(role==='ref'||role==='desc'))||+e.config[role]>=0)));
+  for(const role of roles){
+    const values=entries.map(e=>{if(!e?.config||!rolesFor(e.config).includes(role)||!(+e.config[role]>=0))return null;return e.headers[e.config[role]]||'ستون '+number.format(+e.config[role]+1);});
+    const row=make('div',undefined,'column-pair'+(values.every(Boolean)?' complete':''));
+    const middle=make('span',columnRoles[role],'column-link');
+    if(!values.every(Boolean))middle.title='برای این نقش، دو ستون هم‌نوع انتخاب نشده‌اند.';
+    row.append(make('span',values[0]??'انتخاب نشده','column-chip'),middle,make('span',values[1]??'انتخاب نشده','column-chip'));grid.append(row);
+  }
+  root.replaceChildren(top,make('p','اتصال‌ها فقط نقش ستون‌ها را نشان می‌دهند، نه تأیید تراکنش‌ها.','field-note'),grid);
+}
+function showColumnEditor(){advancedColumns=true;for(const k of ['bank','book']){const d=$(k+'-map').querySelector('.input-preview');if(d)d.open=true;}columnOverview();$('column-title').scrollIntoView({block:'nearest'});$('column-overview').querySelector('button')?.focus();}
 function mapping(key,entry) {
   const c=entry.config;
   const root=$(key+'-map');
@@ -74,7 +102,7 @@ function mapping(key,entry) {
   details.open=!required(c) || root.querySelector('.mapping')?.open === true;
   details.append(make('summary','تنظیم ستون‌ها · '+entry.name));
   const fields=make('div',undefined,'fields');
-  const dispatch=(k,value)=>{c[k]=value;invalidate();if(k==='type') mapping(key,entry);};
+  const dispatch=(k,value)=>{c[k]=value;invalidate();if(k==='type') mapping(key,entry);else columnOverview();};
   if (entry.book.sheets.length>1) fields.append(select('شیت',
     entry.book.sheets.map((s,i)=>[i,s]),entry.sheet,i=>changeSheet(key,entry,+i)));
   const rowOptions=entry.rows.filter(r=>r.cells.some(Boolean)).slice(0,12)
@@ -96,12 +124,21 @@ function mapping(key,entry) {
   const selectedRows=entry.rows.filter(r=>r.number>Number(entry.config.header));
   const model={name:entry.name,headers:entry.headers,rows:selectedRows.map(r=>r.cells.slice())};
   const preview=make('details',undefined,'input-preview');preview.append(make('summary','پیش‌نمایش و ویرایش آنلاین فایل'));const mount=make('section');preview.append(mount);root.append(preview);
-  new SheetEditor(model,mount,{onChange:log=>{
+  preview.open=advancedColumns;
+  const headerControl=index=>{
+    const field=make('select',undefined,'header-role');field.setAttribute('aria-label','نقش ستون '+(entry.headers[index]||number.format(index+1)));
+    const roles=rolesFor(c),assigned=roles.find(role=>+c[role]===index)??'';
+    for(const role of ['',...roles]){const opt=make('option',columnRoles[role]??'بدون نقش');opt.value=role;field.append(opt);}
+    field.value=assigned;
+    field.onchange=()=>{const role=field.value;for(const name of roles)if(+c[name]===index)c[name]='-1';if(role)c[role]=String(index);invalidate();mapping(key,entry);const f=root.querySelectorAll('.header-role')[index];f?.focus();};
+    return field;
+  };
+  new SheetEditor(model,mount,{headerControl,onChange:log=>{
     model.rows.forEach((row,i)=>{selectedRows[i].cells=row.map(v=>v&&typeof v==='object'&&'expression' in v?v.value:v);});
     entry.editLog=log;
     invalidate();
   }});
-
+  columnOverview();
 }
 function errorFor(key,message) {
   const el=make('p',message,'message');el.setAttribute('role','status');
@@ -190,7 +227,7 @@ function start(moveFocus=true) {
   }
   current={bank:normalize(files.bank.rows,files.bank.config,files.bank.book.epoch1904),
     book:normalize(files.book.rows,files.book.config,files.book.book.epoch1904),window:+$('date-window').value};
-  manual.clear();tab='matched';page=0;calculate();
+  manual.clear();tab='differences';page=0;calculate();
   if (moveFocus) $('results').focus();
 }
 function metric(title,value) {
@@ -224,19 +261,36 @@ function draw() {
     catch { $('match-status').textContent='ساخت گزارش ممکن نشد. دوباره تلاش کنید.'; }
     finally {download.disabled=false;}
   });
-  header.append(make('h2','گزارش مغایرت بانکی'),download);
+  header.append(make('h2','گزارش تطبیق تراکنش‌ها'),download,button('اصلاح ستون‌ها',showColumnEditor));
   if (manual.size) header.append(button('پاک کردن تأییدهای دستی',()=>{manual.clear();calculate();root.focus();}));
   const metrics=make('div',undefined,'metrics');
   const errors=current.bank.errors.length+current.book.errors.length;
   metrics.append(metric('جفت تطبیق‌شده',result.matched.length),metric('ردیف باز بانک',result.left.length),
     metric('ردیف باز دفتر',result.right.length),metric('خطای داده',errors));
   const filters=make('div',undefined,'filters');
-  const labels={matched:'تطبیق‌ها',review:'بررسی دستی',bank:'ردیف‌های باز بانک',book:'ردیف‌های باز دفتر',errors:'خطاهای خواندن'};
+  const labels={differences:'اختلاف‌ها',all:'همهٔ ردیف‌ها',matched:'تطبیق‌ها',review:'بررسی دستی',bank:'ردیف‌های باز بانک',book:'ردیف‌های باز دفتر',errors:'خطاهای خواندن'};
+  const extra=make('details',undefined,'optional-analysis'),extraFilters=make('div',undefined,'filters');extra.open=!['differences','all'].includes(tab);extra.append(make('summary','فیلترهای دیگر'),extraFilters);
   Object.entries(labels).forEach(([k,title])=>{
     const toggle=button(title,()=>{tab=k;page=0;draw();root.querySelector('[aria-pressed="true"]')?.focus();});
-    toggle.setAttribute('aria-pressed',String(k===tab));filters.append(toggle);
+    toggle.setAttribute('aria-pressed',String(k===tab));(k==='differences'||k==='all'?filters:extraFilters).append(toggle);
   });
+  const open=(row,side,reason)=>({row,side,reason});
+  const gap=[...result.left.map(r=>open(r,'صورت‌حساب بانک',result.candidates.has(r.i)?'نیازمند بررسی':'فقط در بانک')),...result.right.map(r=>open(r,'دفتر حسابداری','فقط در دفتر'))];
+  const invalid=[...current.bank.errors.map(r=>open(r,'صورت‌حساب بانک','خطای داده')),...current.book.errors.map(r=>open(r,'دفتر حسابداری','خطای داده'))];
+  const amountText=r=>typeof r.amount==='bigint'||Number.isFinite(r.amount)?number.format(r.amount):'—';
+  const sourceRow=r=>Number.isFinite(r.row)?number.format(r.row):'—';
+  function details(record){
+    const box=make('dialog',undefined,'row-detail');const title=make('h3','جزئیات ردیف');title.id='row-detail-title';box.setAttribute('aria-labelledby',title.id);
+    const info=make('p',record.side+' · '+record.reason);const row=record.row;
+    const desc=make('p','ردیف فایل منبع: '+sourceRow(row)+' | مبلغ (ریال): '+amountText(row));
+    const close=button('بستن',()=>box.close());box.append(title,info,desc);if(row.message)box.append(make('p',row.message));box.append(close);
+    box.addEventListener('close',()=>box.remove(),{once:true});document.body.append(box);box.showModal();close.focus();
+  }
+  const renderComparison=d=>[d.side,sourceRow(d.row),amountText(d.row),d.reason,button('مشاهدهٔ جزئیات',()=>details(d))];
+  const comparedHeaders=['فایل منبع','ردیف فایل','مبلغ (ریال)','وضعیت','جزئیات'];
   const data={
+    differences:[comparedHeaders,[...gap,...invalid],renderComparison],
+    all:[comparedHeaders,[...result.matched.flatMap(pair=>[open(pair.bank,'صورت‌حساب بانک','تطبیق‌شده'),open(pair.book,'دفتر حسابداری','تطبیق‌شده')]),...gap,...invalid],renderComparison],
     matched:[['بانک','دفتر','مبلغ (ریال)','علت'],result.matched,r=>[transaction(r.bank),transaction(r.book),number.format(r.bank.amount),explanations[r.reason]]],
     review:[['بانک','مبلغ (ریال)','ردیف پیشنهادی دفتر'],result.left.filter(r=>result.candidates.has(r.i)),r=>[transaction(r,true),number.format(r.amount),manualSelect(r)]],
     bank:[['ردیف و تاریخ','مبلغ (ریال)','پیگیری'],result.left,r=>[transaction(r),number.format(r.amount),r.ref]],
@@ -259,7 +313,7 @@ function draw() {
   } else scroller.append(make('p','این بخش ردیفی ندارد.','message'));
   const notes=make('div',undefined,'field-note');
   if (errors) notes.append(make('p','ردیف‌های دارای خطای داده در تطبیق شرکت نکرده‌اند. پیش از استفاده از گزارش، آن‌ها را در بخش خطاهای خواندن بررسی کنید.'));
-  root.replaceChildren(header,metrics,notes,filters,scroller);
+  root.replaceChildren(header,metrics,notes,filters,extra,scroller);
   if (rows.length>PAGE) {
     const pagination=make('div',undefined,'pagination');
     const previous=button('قبلی',()=>{page--;draw();root.querySelector('.pagination button:last-child:not(:disabled), .pagination button:first-child:not(:disabled)')?.focus();});
@@ -268,7 +322,7 @@ function draw() {
     pagination.append(previous,make('span',number.format(page+1)+' از '+number.format(Math.ceil(rows.length/PAGE))),next);
     root.append(pagination);
   }
-  showAudit(bankAudit,root,true);
+  const trace=make('details',undefined,'optional-analysis');trace.append(make('summary','گزارش عملیات و جزئیات فنی'));root.append(trace);showAudit(bankAudit,trace,true);
 }
 async function exportReport() {
   const txHeader=['ردیف','تاریخ شمسی','تاریخ میلادی','مبلغ (ریال)','پیگیری','شرح'];
@@ -298,10 +352,12 @@ if (bankTool) {
       await load(key,chosen);
       if (event.target.files[0]!==chosen) return;
       if (!files.bank?.config || !files.book?.config) return;
-      if ([files.bank,files.book].every(entry=>required(entry.config))) start(false);
-      else {
-        $('match-status').textContent='تاریخ یا مبلغ یکی از فایل‌ها شناسایی نشد. ستون‌ها را در بخش بازبینی تعیین کنید.';
-        $('file-review').scrollIntoView({block:'nearest'});
+      columnOverview();
+      if ([files.bank,files.book].every(entry=>required(entry.config))) {
+        $('match-status').textContent='فایل‌ها آماده‌اند. برای شروع «بررسی و نمایش مغایرت‌ها» را بزنید.';
+      } else {
+        $('match-status').textContent='یکی از ستون‌های لازم مشخص نیست. در «تنظیم پیشرفته در جدول» آن را انتخاب کنید.';
+        showColumnEditor();
       }
     });
   }
