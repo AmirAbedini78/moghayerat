@@ -1,0 +1,32 @@
+/* Keep the dark introduction separate from the light workspace. */
+.bank-page{font-family:Arabic,Tahoma,Arial,sans-serif;color:#182f39;background:#f3f6f7;line-height:1.85;letter-spacing:normal}
+.bank-page .container{width:min(1220px,calc(100% - 40px))}
+.bank-intro{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:stretch;margin:24px 0;gap:18px}
+.bank-copy{color:#fff;background:linear-gradient(135deg,#163c41,#0f4842);border-radius:20px;padding:clamp(24px,3.5vw,52px);display:flex;flex-direction:column;justify-content:center}
+.bank-copy h1{font-size:clamp(32px,3.3vw,48px);line-height:1.55;font-weight:700;color:#fff;letter-spacing:normal}
+.bank-copy h1 em{font-style:normal;color:#acf0d6}
+.bank-copy p{color:#f0f8f6;font-size:16px;margin-top:14px}
+.bank-copy .benefit-list{margin-top:20px;font-size:14px;color:#e6f6ee}
+.bank-copy .local-note{font-size:14px;border-top:1px solid #547774;padding-top:12px}
+.bank-page #workspace{color:#182f39;background:white;padding:clamp(18px,2.5vw,32px);border:1px solid #cddad9;box-shadow:none;border-radius:20px;min-width:0}
+.bank-page #workspace .card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.bank-page #workspace h2{font-size:24px;color:#182f39}
+.bank-page #workspace .card-title p,.bank-page #workspace .input-note{color:#425960!important;font-size:14px!important;line-height:1.9}
+.bank-page #workspace .file-badge{color:#374953;background:#eff3f4;font-size:12px;direction:ltr}
+.bank-page #workspace .uploads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bank-page #workspace .drop{position:relative;display:grid;align-content:center;justify-items:center;gap:8px;background:#f0f7f4;color:#183930;border:1px solid #95b7a9;padding:16px 9px;min-height:144px}
+.bank-page #workspace .uploads>div+div .drop{background:#f0f4fa;border-color:#a1b5ca}
+.bank-page #workspace .drop strong{font-size:17px;color:#18333c;line-height:1.65}
+.bank-page #workspace .drop small{background:#165448;color:white;font-size:14px;border-radius:7px;padding:3px 15px}
+.bank-page #workspace .uploads>div+div .drop small{background:#314f71}
+.bank-page #workspace .upload-icon{background:none;color:#294b52;margin:0;display:grid;place-items:center}
+.bank-page #workspace .drop input{inset:0;width:100%;height:100%;cursor:pointer}
+.bank-page #workspace .drop:hover,.bank-page #workspace .drop:focus-within{outline:2px solid #206755;outline-offset:2px}
+.bank-page #workspace summary,.bank-page #workspace .run-controls label,.bank-page .assistant-disclosure>summary,.bank-page .faq summary{color:#29424b;font-size:15px}
+.bank-page #run{color:white;background:#125546;font-size:16px;min-height:46px}.bank-page #demo{font-size:14px;color:#1f5360;min-height:42px}
+.bank-page .workspace,.bank-page .workspace>*{min-width:0;max-width:100%}.bank-page .table-wrap{max-width:100%;overflow:auto}
+.bank-page :is(.mapping,.input-preview) summary{color:#233f49;font-size:15px;overflow-wrap:anywhere}.bank-page :is(.fields,.run-controls) select{min-width:0;max-width:100%;background:white;color:#20353e}
+.bank-page .learn h2{color:#28424b;font-size:18px}.bank-page .faq p,.bank-page footer{color:#44575f;font-size:14px}
+.bank-page .bar,.bank-page .foot{gap:12px;flex-wrap:wrap}.bank-page .bar a,.bank-page .bar button{font-size:14px}
+@media(max-width:900px){.bank-intro{grid-template-columns:minmax(0,1fr);gap:12px}.bank-copy{padding:20px 24px}.bank-copy h1{font-size:30px}.bank-copy br{display:none}.bank-copy h1 em:before{content:' '}.bank-copy .benefit-list,.bank-copy .local-note{display:none}.bank-copy p{margin-top:5px}.bank-page .container{width:calc(100% - 24px)}}
+@media(max-width:560px){.bank-intro{margin:12px 0}.bank-copy{padding:18px}.bank-copy h1{font-size:24px}.bank-copy p{font-size:14px}.bank-page #workspace{padding:16px}.bank-page #workspace .uploads{grid-template-columns:1fr;gap:9px}.bank-page #workspace .drop{display:flex;align-items:center;justify-content:flex-start;min-height:62px;gap:8px;padding:9px}.bank-page #workspace .drop strong{font-size:15px}.bank-page #workspace .drop small{margin-inline-start:auto;padding:3px 9px}.bank-page .bar nav{order:5;width:100%}.bank-page .bar{justify-content:start}.bank-page .account-link{margin-inline-start:auto}.bank-page .benefit-list{display:none}.bank-page .fields,.bank-page .run-controls{grid-template-columns:minmax(0,1fr)}}

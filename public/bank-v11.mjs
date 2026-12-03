@@ -1,0 +1,470 @@
+import {SheetEditor} from './sheet-editor.mjs';
+import {latin,label,normalize,reconcile} from './engine.mjs';
+import {workbook} from './spreadsheet.mjs';
+import {formula} from './formula.mjs';
+import {exportSheets} from './export.mjs';
+import {auditRows,showAudit} from './audit.mjs';
+const bankTool=document.body.dataset.tool==='bank';
+const $=id=>document.getElementById(id);
+const number=new Intl.NumberFormat('fa-IR');
+const date=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'UTC'});
+const isoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'});
+const formatDate=d=>date.format(d*86400000);
+const formatIso=d=>isoDate.format(d*86400000);
+const make=(tag,value,cls)=>{
+  const node=document.createElement(tag);
+  if (value!==undefined) node.textContent=value;
+  if (cls) node.className=cls;
+  return node;
+};
+function button(text, action, cls='secondary') {
+  const element=make('button',text,cls);element.type='button';element.addEventListener('click',action);
+  return element;
+}
+function select(title, values, current, action) {
+  const field=make('label',title);
+  const input=make('select');
+  for (const [value,text] of values) input.add(new Option(text,value));
+  input.value=current;
+  input.addEventListener('change',()=>action(input.value));
+  field.append(input);return field;
+}
+const aliases={
+  date:['تاریخ','تاریخ تراکنش','تاریخ سند','تاریخ ثبت','تاریخ عملیات','date','transaction date'],
+  amount:['مبلغ','مبلغ ریال','مبلغ ریالی','مبلغ (ریال)','مبلغ تومان','مبلغ (تومان)','amount','net','value'],
+  credit:['واریز','واریزی','مبلغ واریز','دریافت','بستانکار','credit','deposit'],
+  debit:['برداشت','مبلغ برداشت','پرداخت','بدهکار','debit','withdrawal'],
+  ref:['پیگیری','شماره پیگیری','شماره مرجع','کد رهگیری','شماره رهگیری','شناسه تراکنش','ref','reference','tracking'],
+  desc:['شرح','شرح تراکنش','شرح سند','توضیحات','description']
+};
+const files={bank:null,book:null}, pending={}, manual=new Map();
+let current=null, result=null, bankAudit=null, tab='matched', page=0;
+const PAGE=25;
+const explanations={
+  reference:'شناسهٔ پیگیری و مبلغ یکسان',date:'مبلغ و تاریخ یکسان',manual:'تأیید دستی',
+  bank:'فقط بانک',book:'فقط دفتر',review:'نیازمند بررسی'
+};
+function invalidate() {
+  current=null; result=null; manual.clear();
+  $('results').hidden=true;$('match-status').textContent='';
+  $('answer').hidden=true;
+}
+function stored(key,fallback) {
+  try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
+}
+function signature(key,headers) {
+  return 'mizehesab:v1:'+key+':'+JSON.stringify(headers.map(label));
+}
+function initColumns(entry,key,header,loadMemory=true) {
+  const headerRow=entry.rows.find(r=>r.number===+header);
+  const width=entry.rows.reduce((max,r)=>Math.max(max,r.cells.length),0);
+  entry.headers=Array.from({length:width},(_,i)=>headerRow?.cells[i]??'');
+  const guess=Object.fromEntries(Object.entries(aliases).map(([name,names])=>[
+    name,String(entry.headers.findIndex(v=>names.includes(label(v))))
+  ]));
+  const memory=loadMemory?stored(signature(key,entry.headers),{}):{};
+  entry.config={...guess, header:String(header),type:guess.amount==='-1'&&guess.credit!=='-1'&&guess.debit!=='-1'?'split':'single',
+    calendar:'auto',unit:/تومان/.test(entry.headers[guess.amount]??'')?'toman':'rial',flip:false,...memory};
+  entry.config.header=String(header);
+}
+function mapping(key,entry) {
+  const c=entry.config;
+  const root=$(key+'-map');
+  const details=make('details',undefined,'mapping');
+  details.open=!required(c) || root.querySelector('.mapping')?.open === true;
+  details.append(make('summary','تنظیم ستون‌ها · '+entry.name));
+  const fields=make('div',undefined,'fields');
+  const dispatch=(k,value)=>{c[k]=value;invalidate();if(k==='type') mapping(key,entry);};
+  if (entry.book.sheets.length>1) fields.append(select('شیت',
+    entry.book.sheets.map((s,i)=>[i,s]),entry.sheet,i=>changeSheet(key,entry,+i)));
+  const rowOptions=entry.rows.filter(r=>r.cells.some(Boolean)).slice(0,12)
+    .map(r=>[r.number,number.format(r.number)+' · '+r.cells.filter(Boolean).slice(0,3).join(' / ').slice(0,75)]);
+  fields.append(select('ردیف عنوان ستون‌ها',[[0,'بدون عنوان'],...rowOptions],c.header,value=>{
+    initColumns(entry,key,value);invalidate();mapping(key,entry);
+  }));
+  fields.append(select('قالب مبلغ',[['single','مبلغ علامت‌دار'],['split','دریافت و پرداخت جدا']],c.type,value=>dispatch('type',value)));
+  fields.append(select('واحد مبلغ',[['rial','ریال'],['toman','تومان']],c.unit,value=>dispatch('unit',value)));
+  fields.append(select('نوع تاریخ',[['auto','تشخیص شمسی یا میلادی'],['jalali','شمسی'],['gregorian','میلادی']],c.calendar,value=>dispatch('calendar',value)));
+  const choices=[[-1,'انتخاب نشده'],...entry.headers.map((x,i)=>[i,String(x).slice(0,80)||'ستون '+number.format(i+1)])];
+  const visible=[['date','ستون تاریخ'],...(c.type==='split'?[['credit','ستون دریافت'],['debit','ستون پرداخت']]:[['amount','ستون مبلغ']]),['ref','ستون شناسهٔ پیگیری'],['desc','ستون شرح']];
+  visible.forEach(([name,title])=>fields.append(select(title,choices,c[name],value=>dispatch(name,value))));
+  const flip=make('label',undefined,'consent wide'), input=make('input');
+  input.type='checkbox';input.checked=c.flip;
+  input.addEventListener('change',()=>dispatch('flip',input.checked));
+  flip.append(input,make('span','علامت دریافت و پرداخت را معکوس کن'));fields.append(flip);
+  details.append(fields);root.replaceChildren(details);
+  const selectedRows=entry.rows.filter(r=>r.number>Number(entry.config.header));
+  const model={name:entry.name,headers:entry.headers,rows:selectedRows.map(r=>r.cells.slice())};
+  const preview=make('details',undefined,'input-preview');preview.append(make('summary','پیش‌نمایش و ویرایش آنلاین فایل'));const mount=make('section');preview.append(mount);root.append(preview);
+  new SheetEditor(model,mount,{onChange:log=>{
+    model.rows.forEach((row,i)=>{selectedRows[i].cells=row.map(v=>v&&typeof v==='object'&&'expression' in v?v.value:v);});
+    entry.editLog=log;
+    invalidate();
+  }});
+
+}
+function errorFor(key,message) {
+  const el=make('p',message,'message');el.setAttribute('role','status');
+  $(key+'-map').replaceChildren(el);
+}
+async function changeSheet(key,entry,sheet) {
+  invalidate();
+  const ticket=Symbol();
+  pending[key]=ticket;
+  delete entry.config;
+  try {
+    const rows=await entry.book.read(sheet);
+    if (pending[key]!==ticket) return;
+    if (!rows.length) throw Error('این شیت خالی است.');
+    entry.rows=rows;entry.sheet=sheet;
+    const header=rows.slice(0,12).find(r=>r.cells.some(c=>aliases.date.includes(label(c))))?.number ??
+      rows.find(r=>r.cells.some(Boolean))?.number ?? 0;
+    initColumns(entry,key,header);
+    mapping(key,entry);
+
+  } catch (e) {
+    if (pending[key]===ticket) {
+      errorFor(key,e instanceof RangeError ? 'فایل اکسل آسیب‌دیده یا نامعتبر است.' : e.message);
+      if (entry.book.sheets.length>1) {
+        $(key+'-map').prepend(select('شیت دیگر',entry.book.sheets.map((s,i)=>[i,s]),sheet,i=>changeSheet(key,entry,+i)));
+      }
+    }
+  }
+}
+async function load(key,file) {
+  invalidate();
+  files[key]=null;
+  const ticket=Symbol();
+  pending[key]=ticket;
+  $(key+'-map').replaceChildren();
+  if (!file) return;
+  try {
+    const book=await workbook(file);
+    if (pending[key]!==ticket) return;
+    const entry={name:file.name,book};
+    files[key]=entry;
+    await changeSheet(key,entry,0);
+  } catch(e) {
+    if (pending[key]===ticket) errorFor(key,e instanceof RangeError ? 'فایل اکسل آسیب‌دیده یا نامعتبر است.' : e.message);
+  }
+}
+function required(config) {
+  const keys=config.type==='split'?['date','credit','debit']:['date','amount'];
+  const fields=keys.map(k=>Number(config[k]));
+  return fields.every(i=>i>=0)&&new Set(fields).size===fields.length;
+}
+function calculate() {
+  result=reconcile(current.bank.clean,current.book.clean,current.window,manual);
+  bankAudit={
+    at:new Date().toISOString(),title:'مغایرت‌گیری بانکی',
+    summary:'تطبیق یک‌به‌یک با شناسه، مبلغ و تاریخ. فاصلهٔ مجاز تاریخ: '+current.window+' روز.',
+    files:['bank','book'].map(key=>files[key].name+' / '+files[key].book.sheets[files[key].sheet]),
+    columns:['bank','book'].flatMap(key=>{
+      const {config,headers}=files[key];
+      const side=key==='bank'?'بانک':'دفتر';
+      const fields=config.type==='split'?['date','credit','debit']:['date','amount'];
+      if (+config.ref>=0) fields.push('ref');
+      return fields.map(field=>side+' · '+(headers[config[field]]||('ستون '+(+config[field]+1))));
+    }),
+    stats:{matched:result.matched.length,bankOpen:result.left.length,bookOpen:result.right.length,
+      review:result.candidates.size,errors:current.bank.errors.length+current.book.errors.length,
+      manual:result.matched.filter(row=>row.reason==='manual').length},
+  };
+  page=0;draw();
+}
+function start(moveFocus=true) {
+  $('match-status').textContent='';
+  if (!files.bank?.config || !files.book?.config) {
+    $('match-status').textContent='برای هر دو طرف یک فایل و شیت معتبر انتخاب کنید.';return;
+  }
+  if (![files.bank,files.book].every(e=>required(e.config))) {
+    $('match-status').textContent='ستون تاریخ و مبلغ هر فایل را تعیین کنید. ستون‌های ضروری باید مجزا باشند.';return;
+  }
+  if ($('remember').checked) {
+    try {
+      for(const [key,entry] of Object.entries(files)) {
+        const {header,...memory}=entry.config;
+        localStorage.setItem(signature(key,entry.headers),JSON.stringify(memory));
+      }
+    } catch { $('match-status').textContent='مرورگر ذخیرهٔ نگاشت‌ها را مسدود کرده است.'; }
+  }
+  current={bank:normalize(files.bank.rows,files.bank.config,files.bank.book.epoch1904),
+    book:normalize(files.book.rows,files.book.config,files.book.book.epoch1904),window:+$('date-window').value};
+  manual.clear();tab='matched';page=0;calculate();
+  if (moveFocus) $('results').focus();
+}
+function metric(title,value) {
+  const item=make('div',undefined,'metric');
+  item.append(make('strong',number.format(value)),make('span',title));return item;
+}
+function transaction(r, withRef=false) {
+  return 'ردیف '+number.format(r.row)+' · '+formatDate(r.date)+(r.description?' · '+r.description:'')+
+    (withRef&&r.ref?' · پیگیری '+r.ref.slice(0,45):'');
+}
+function manualSelect(a) {
+  const group=result.candidates.get(a.i);
+  if (!group) return 'بدون جفت پیشنهادی';
+  const wrapper=make('div');
+  const choice=make('select');
+  choice.setAttribute('aria-label','ردیف پیشنهادی دفتر برای بانک ردیف '+a.row);
+  for(const r of group.choices) {
+    choice.add(new Option(transaction(r,true),r.i));
+  }
+  wrapper.append(choice);
+  if (group.total>group.choices.length) wrapper.append(make('div','نمایش ۳۰ مورد از '+number.format(group.total),'field-note'));
+  wrapper.append(button('تأیید جفت',()=>{manual.set(a.i,+choice.value);calculate();$('results').focus();}));
+  return wrapper;
+}
+function draw() {
+  const root=$('results');root.hidden=false;
+  const header=make('div',undefined,'result-top');
+  const download=button('دانلود گزارش XLSX',async()=>{
+    download.disabled=true;
+    try {await exportReport();}
+    catch { $('match-status').textContent='ساخت گزارش ممکن نشد. دوباره تلاش کنید.'; }
+    finally {download.disabled=false;}
+  });
+  header.append(make('h2','گزارش مغایرت بانکی'),download);
+  if (manual.size) header.append(button('پاک کردن تأییدهای دستی',()=>{manual.clear();calculate();root.focus();}));
+  const metrics=make('div',undefined,'metrics');
+  const errors=current.bank.errors.length+current.book.errors.length;
+  metrics.append(metric('جفت تطبیق‌شده',result.matched.length),metric('ردیف باز بانک',result.left.length),
+    metric('ردیف باز دفتر',result.right.length),metric('خطای داده',errors));
+  const filters=make('div',undefined,'filters');
+  const labels={matched:'تطبیق‌ها',review:'بررسی دستی',bank:'ردیف‌های باز بانک',book:'ردیف‌های باز دفتر',errors:'خطاهای خواندن'};
+  Object.entries(labels).forEach(([k,title])=>{
+    const toggle=button(title,()=>{tab=k;page=0;draw();root.querySelector('[aria-pressed="true"]')?.focus();});
+    toggle.setAttribute('aria-pressed',String(k===tab));filters.append(toggle);
+  });
+  const data={
+    matched:[['بانک','دفتر','مبلغ (ریال)','علت'],result.matched,r=>[transaction(r.bank),transaction(r.book),number.format(r.bank.amount),explanations[r.reason]]],
+    review:[['بانک','مبلغ (ریال)','ردیف پیشنهادی دفتر'],result.left.filter(r=>result.candidates.has(r.i)),r=>[transaction(r,true),number.format(r.amount),manualSelect(r)]],
+    bank:[['ردیف و تاریخ','مبلغ (ریال)','پیگیری'],result.left,r=>[transaction(r),number.format(r.amount),r.ref]],
+    book:[['ردیف و تاریخ','مبلغ (ریال)','پیگیری'],result.right,r=>[transaction(r),number.format(r.amount),r.ref]],
+    errors:[['فایل','ردیف','علت'],[...current.bank.errors.map(r=>({...r,source:'بانک'})),...current.book.errors.map(r=>({...r,source:'دفتر'}))],r=>[r.source,number.format(r.row),r.message]]
+  };
+  const [headers,rows,render]=data[tab];
+  const scroller=make('div',undefined,'table-wrap');
+  if (rows.length) {
+    const table=make('table'), row=table.createTHead().insertRow(), body=table.createTBody();
+    headers.forEach(title=>{const cell=make('th',title);cell.scope='col';row.append(cell);});
+    rows.slice(page*PAGE,(page+1)*PAGE).forEach(record=>{
+      const row=body.insertRow();
+      render(record).forEach(value=>{
+        const td=row.insertCell();
+        if (value instanceof Node) td.append(value);else td.textContent=value;
+      });
+    });
+    scroller.append(table);
+  } else scroller.append(make('p','این بخش ردیفی ندارد.','message'));
+  const notes=make('div',undefined,'field-note');
+  if (errors) notes.append(make('p','ردیف‌های دارای خطای داده در تطبیق شرکت نکرده‌اند. پیش از استفاده از گزارش، آن‌ها را در بخش خطاهای خواندن بررسی کنید.'));
+  root.replaceChildren(header,metrics,notes,filters,scroller);
+  if (rows.length>PAGE) {
+    const pagination=make('div',undefined,'pagination');
+    const previous=button('قبلی',()=>{page--;draw();root.querySelector('.pagination button:last-child:not(:disabled), .pagination button:first-child:not(:disabled)')?.focus();});
+    const next=button('بعدی',()=>{page++;draw();root.querySelector('.pagination button:last-child:not(:disabled), .pagination button:first-child:not(:disabled)')?.focus();});
+    previous.disabled=page===0;next.disabled=(page+1)*PAGE>=rows.length;
+    pagination.append(previous,make('span',number.format(page+1)+' از '+number.format(Math.ceil(rows.length/PAGE))),next);
+    root.append(pagination);
+  }
+  showAudit(bankAudit,root,true);
+}
+async function exportReport() {
+  const txHeader=['ردیف','تاریخ شمسی','تاریخ میلادی','مبلغ (ریال)','پیگیری','شرح'];
+  const tx=r=>[r.row,formatDate(r.date),formatIso(r.date),r.amount,r.ref,r.description];
+  const bankHeader=txHeader.map(name=>'بانک · '+name);
+  const bookHeader=txHeader.map(name=>'دفتر · '+name);
+  const sheets=[
+    ['خلاصه',[['شاخص','تعداد'],['جفت تطبیق‌شده',result.matched.length],['ردیف باز بانک',result.left.length],
+      ['ردیف باز دفتر',result.right.length],['خطاهای داده',current.bank.errors.length+current.book.errors.length],
+      ['بازه اختلاف تاریخ (روز)',current.window]]],
+    ['تطبیق‌ها',[[...bankHeader,...bookHeader,'علت'],...result.matched.map(r=>[...tx(r.bank),...tx(r.book),explanations[r.reason]])]],
+    ['ردیف باز بانک',[[...txHeader,'تعداد پیشنهاد'],...result.left.map(r=>[...tx(r),result.candidates.get(r.i)?.total??0])]],
+    ['ردیف باز دفتر',[txHeader,...result.right.map(tx)]],
+    ['گزارش عملیات',auditRows(bankAudit)],
+    ['ویرایش داده‌ها',[['طرف','زمان','سلول','قبل','بعد'],...['bank','book'].flatMap(key=>
+      (files[key].editLog??[]).map(e=>[key,e.at,e.cell,e.before,e.after]))]],
+    ['خطاهای داده',[['طرف','ردیف','علت'],...['bank','book'].flatMap(key=>current[key].errors.map(r=>[key==='bank'?'بانک':'دفتر',r.row,r.message]))]]
+  ];
+  const url=URL.createObjectURL(await exportSheets(sheets));
+  const a=make('a');a.href=url;a.download='BCSRP-Bank-Reconciliation.xlsx';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+if (bankTool) {
+  for(const key of ['bank','book']) {
+    $(key+'-file').addEventListener('change',async event=>{
+      const chosen=event.target.files[0];
+      await load(key,chosen);
+      if (event.target.files[0]!==chosen) return;
+      if (!files.bank?.config || !files.book?.config) return;
+      if ([files.bank,files.book].every(entry=>required(entry.config))) start(false);
+      else {
+        $('match-status').textContent='تاریخ یا مبلغ یکی از فایل‌ها شناسایی نشد. ستون‌ها را در بخش بازبینی تعیین کنید.';
+        $('file-review').scrollIntoView({block:'nearest'});
+      }
+    });
+  }
+  $('date-window').addEventListener('change',invalidate);
+  $('match-form').addEventListener('submit',event=>{event.preventDefault();start();});
+  $('demo').addEventListener('click',async()=>{
+    const demo=$('demo');demo.disabled=true;
+    try {
+      for(const key of ['bank','book']) $(key+'-file').value='';
+      const bank='تاریخ,مبلغ,شماره پیگیری,شرح\n۱۴۰۵/۰۸/۲۵,۳۰۰۰۰,۴۴۱,واریز مشتری\n۱۴۰۵/۰۸/۲۶,-۳۰۰۰,,کارمزد\n۱۴۰۵/۰۸/۲۶,۱۱۰۰۰,,واریز فروش\n۱۴۰۵/۰۸/۲۷,۱۱۰۰۰,,واریز فروش دوم\n۱۴۰۵/۰۸/۲۸,۹۰۰۰,۷۰۲,واریز مشتری\n';
+      const book='تاریخ,مبلغ,شماره پیگیری,شرح\n۱۴۰۵/۰۸/۲۶,۳۰۰۰۰,۴۴۱,ثبت دریافت\n۱۴۰۵/۰۸/۲۷,۱۱۰۰۰,,فروش اول\n۱۴۰۵/۰۸/۲۷,۱۱۰۰۰,,فروش دوم\n۱۴۰۵/۰۸/۲۸,۹۰۰۰,۷۰۲,ثبت دریافت\n۱۴۰۵/۰۸/۳۰,۶۰۰۰,۷۰۳,ثبت در دفتر\n';
+      await Promise.all([load('bank',new File([bank],'نمونهٔ بانک.csv')),load('book',new File([book],'نمونهٔ دفتر.csv'))]);
+      for(const key of ['bank','book']) initColumns(files[key],key,1,false);
+      for(const key of ['bank','book']) mapping(key,files[key]);
+      $('date-window').value='3';start();
+    } finally { demo.disabled=false; }
+  });
+} else {
+  function refreshTemplate() {
+    const type=$('template').value;
+    $('return-label').hidden=type==='count';
+    $('criteria-label').textContent=type==='lookup'?'سلول مقدار جست‌وجو':'معیار شرط';
+    if(type==='lookup') $('criteria').value='E2';
+    else if($('criteria').value==='E2') $('criteria').value='تهران';
+  }
+  $('template').addEventListener('change',refreshTemplate);
+  $('formula-form').addEventListener('input',()=>{$('formula-output').hidden=true;$('formula-error').textContent='';});
+  $('formula-form').addEventListener('submit',event=>{
+    event.preventDefault();$('formula-error').textContent='';$('formula-output').hidden=true;$('copy-status').textContent='';
+    try {
+      $('formula-code').textContent=formula($('template').value,$('separator').value,
+        $('criteria').value,$('lookup-range').value,$('return-range').value);
+      $('formula-note').textContent=({
+        sum:'مبلغ ردیف‌هایی را جمع می‌زند که شرط را دارند.',
+        count:'تعداد ردیف‌های دارای این شرط را می‌شمارد.',
+        lookup:'اولین تطبیق دقیق را در نسخه‌های دارای XLOOKUP پیدا می‌کند.'
+      })[$('template').value];
+      $('formula-output').hidden=false;
+    } catch(e) {$('formula-error').textContent=e.message;}
+  });
+  $('copy').addEventListener('click',async()=>{
+    try {await navigator.clipboard.writeText($('formula-code').textContent);$('copy-status').textContent='فرمول کپی شد.';}
+    catch {$('copy-status').textContent='برای کپی، متن فرمول را انتخاب کنید.';}
+  });
+}
+const modelStates=new Map();
+let routes=[{id:'direct',label:'مستقیم'}], availability={groq:false,gemini:false}, aiEnabled=false;
+const formulaHistory=[];
+const names={groq:'Groq',gemini:'Gemini'};
+const statusText={ok:'فهرست مدل‌ها دریافت شد.',unconfigured:'کلید روی میزبان تنظیم نشده است.',
+  unavailable:'اتصال از میزبان برقرار نشد.',forbidden:'ارائه‌دهنده دسترسی را رد کرد.',rate:'سقف درخواست پر شده است.',
+  rejected:'ارائه‌دهنده درخواست را نپذیرفت.',runtime:'افزونهٔ cURL میزبان در دسترس نیست.',
+  incomplete:'مدل فعال برای تولید متن پیدا نشد.',disabled:'دستیار عمومی فعلاً غیرفعال است.'};
+async function request(action,body) {
+  const response=await fetch('./api.php?action='+action,body?{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  }:undefined);
+  let value;
+  try { value=await response.json(); }
+  catch { throw Error('سرویس هوش مصنوعی روی این میزبان پاسخ معتبر نداد.'); }
+  if (!response.ok) throw Error(statusText[value.status]??'درخواست انجام نشد. ورودی یا اتصال را بررسی کنید.');
+  return value;
+}
+function renderModels() {
+  const select=$('model'), selected=select.value;
+  select.replaceChildren(new Option('پیش‌فرض',''));
+  const state=modelStates.get($('route').value+'|'+$('provider').value);
+  for(const name of state?.models??[]) select.add(new Option(name,name));
+  if ([...select.options].some(option=>option.value===selected)) select.value=selected;
+}
+function settings() {
+  const root=$('providers');
+  root.replaceChildren(...Object.keys(names).map(provider=>{
+    const card=make('article'), line=make('div'), details=make('p');
+    const id=$('route').value;
+    const cached=modelStates.get(id+'|'+provider);
+    details.textContent=cached ? statusText[cached.status] : !aiEnabled ? statusText.disabled :
+      availability[provider] ? 'آزمون نشده است.' : statusText.unconfigured;
+    const check=button('آزمون اتصال',async()=>{
+      check.disabled=true;details.textContent='در حال بررسی…';
+      try {
+        const value=await request('probe',{provider,route:id});modelStates.set(id+'|'+provider,value);
+        renderModels();if ($('route').value===id) settings();
+      } catch(e) {details.textContent=e.message;}
+      finally {check.disabled=false;}
+    });
+    check.disabled=!availability[provider];
+    const generate=button('آزمون تولید پاسخ',async()=>{
+      generate.disabled=true;details.textContent='در حال ارسال پیام آزمایشی ثابت…';
+      try {
+        const tested=await request('probe',{provider,route:id,generate:true,model:$('provider').value===provider?$('model').value:''});
+        details.textContent=tested.status==='ok' ? 'تولید پاسخ موفق بود · '+tested.model : statusText[tested.status];
+      } catch(error){details.textContent=error.message;}
+      finally{generate.disabled=false;}
+    });
+    generate.disabled=check.disabled;
+    line.append(make('strong',names[provider]),check,generate);card.append(line,details);
+    if (cached?.models?.length) {
+      const list=make('ul');
+      cached.models.forEach(name=>list.append(make('li',name)));
+      const extra=make('details');extra.append(make('summary','مدل‌های مجاز'),list);card.append(extra);
+    }
+    return card;
+  }));
+}
+function routesUI() {
+  const id=stored('bcsrp:route',$('route').value);
+  $('route').replaceChildren(...routes.map(r=>new Option(r.label,r.id)));
+  if (routes.some(r=>r.id===id)) $('route').value=id;
+}
+routesUI();
+request('config').then(config=>{
+  routes=config.routes;availability=config.providers;aiEnabled=config.enabled;routesUI();
+}).catch(()=>{});
+$('settings-open').addEventListener('click',async()=>{
+  $('settings').showModal();$('providers').replaceChildren(make('p','در حال دریافت وضعیت…'));
+  try {const config=await request('config');routes=config.routes;availability=config.providers;aiEnabled=config.enabled;routesUI();settings();}
+  catch(e) {$('providers').replaceChildren(make('p',e.message));}
+});
+$('route').addEventListener('change',()=>{
+  try {localStorage.setItem('bcsrp:route',JSON.stringify($('route').value));} catch {}
+  settings();renderModels();
+});
+$('provider').addEventListener('change',renderModels);
+if (!bankTool) $('clear-chat').addEventListener('click',()=>{
+  formulaHistory.length=0;
+  $('answer').hidden=true;
+  $('clear-chat').hidden=true;
+  $('consent').checked=false;
+});
+$('ask').addEventListener('click',async()=>{
+  const answer=$('answer');
+  function show(value) {answer.textContent=value;answer.hidden=false;}
+  if (!$('consent').checked) {show('برای ارسال این درخواست، رضایت را فعال کنید.');return;}
+  const body={tool:bankTool?'bank':'formula',provider:$('provider').value,model:$('model').value,route:$('route').value,consent:true};
+  if(bankTool) {
+    if (!result) {show('ابتدا مغایرت‌گیری را اجرا کنید.');return;}
+    body.question=$('question').value;
+    body.summary={matched:result.matched.length,bankOpen:result.left.length,bookOpen:result.right.length,
+      review:result.candidates.size,errors:current.bank.errors.length+current.book.errors.length};
+  } else {
+    body.prompt=$('prompt').value.trim();
+    body.history=formulaHistory.slice(-2);
+    if (!body.prompt) {show('درخواست ساخت فرمول را بنویسید.');return;}
+  }
+  const ask=$('ask'), snapshot=result;
+  ask.disabled=true;
+  if (!bankTool) $('clear-chat').disabled=true;
+  show('در حال دریافت پاسخ…');
+  try {
+    const data=await request('chat',body);
+    if (bankTool && snapshot!==result) return;
+    if (!bankTool) {
+      formulaHistory.push({question:body.prompt,answer:[...data.answer].slice(0,500).join('')});
+      if (formulaHistory.length>2) formulaHistory.shift();
+      if ($('prompt').value.trim()===body.prompt) $('prompt').value='';
+      $('clear-chat').hidden=false;
+    }
+    show(data.answer+'\n\n'+names[data.provider]+' · '+data.model+(data.sources.length?'\nراهنمای بازیابی‌شده: '+data.sources.join('، '):''));
+  } catch(e) {if (!bankTool || snapshot===result) show(e.message);}
+  finally {
+    ask.disabled=false;
+    if (!bankTool) $('clear-chat').disabled=false;
+    $('consent').checked=false;
+  }
+});
