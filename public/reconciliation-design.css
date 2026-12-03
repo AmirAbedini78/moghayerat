@@ -55,3 +55,99 @@
 .bank-page #report-guide button{justify-self:start}
 .bank-page .learn{margin-block:1.5rem;padding:0}.bank-page .learn h2{font-size:1.12rem}
 @media(max-width:550px){.bank-page .top .bar nav{display:none}.bank-page .bank-intro{padding-block:1.35rem .85rem;gap:.75rem}.bank-page .main-card .drop{padding:.52rem .2rem}.bank-page .main-card .card-title p{font-size:.79rem}.bank-page .main-card .drop strong{font-size:.84rem}.bank-page .results .metrics{gap:.15rem .6rem}.bank-page .upload-actions .demo-link{padding-inline:0}}
+
+/* The approved mint/teal screens replace the old navy landing overrides. */
+.bank-page{--workspace-accent:#007971;--recon-blue:#006967;--recon-ink:#092739;--recon-muted:#435465;--recon-rule:#ccdde5;background:linear-gradient(145deg,#f6fbfe,#eaf5fb)}
+.bank-page .bank-intro{margin:0 auto;padding-block:clamp(2rem,4vw,3.8rem) 1.65rem;gap:1.35rem}
+.bank-page .bank-copy h1{font-size:clamp(1.7rem,4.6vw,2.95rem);max-width:46rem;line-height:1.42;letter-spacing:-.02em}
+.bank-page .bank-copy h1 em{color:inherit}
+.bank-page #workspace.main-card{width:min(100%,48rem);border:0;background:transparent;box-shadow:none;padding:0}
+.bank-page #workspace .uploads{gap:.9rem}
+.bank-page #workspace .drop,.bank-page #workspace .drop[data-side=book]{position:relative;display:grid;justify-items:center;align-content:center;gap:.45rem;min-height:11rem;padding:.8rem;border:1px dashed #7e9faf;border-radius:.9rem;background:#edf7fb}
+.bank-page #workspace .drop:hover,.bank-page #workspace .drop:focus-within{background:#e2f5f2;border-color:#007971}
+.bank-page #workspace .drop .file-symbol{width:3.05rem;height:3.05rem;color:#006967;background:#d9eeeb}
+.bank-page #workspace .drop .file-symbol svg{width:2rem;height:2rem}
+.bank-page #workspace .drop strong{font-size:1.1rem}
+.bank-page #workspace .drop small{color:#005c56;background:#d4ede8;padding:.27rem .8rem;border-radius:.5rem;font-size:.86rem}
+.source-format{color:#285663;background:#dceef2;padding:.1rem .42rem;border-radius:.35rem;font-size:.75rem}
+.bank-page #workspace #run,.mapping-dialog #map-confirm{display:block;width:min(100%,24rem);margin:1rem auto .3rem;min-height:2.9rem;border:1px solid #006361;border-radius:.7rem;background:linear-gradient(115deg,#00877e,#005a61);color:#fff;font-weight:750;box-shadow:0 6px 12px #00605d29}
+.bank-page #workspace #run:hover,.mapping-dialog #map-confirm:hover{background:#005e5c}
+.bank-page #workspace .map-open{display:block;margin:auto;border:0;background:none;color:#006962;font:inherit;font-weight:700;min-height:2.6rem;cursor:pointer}
+.bank-page #workspace .upload-actions{justify-content:center;column-gap:1.3rem}
+.bank-page .results .filters button[aria-pressed=true]{background:#087866;border-color:#087866;color:#fff}
+.bank-page .paired-sheet thead tr:first-child th:is(.sheet-bank,.sheet-book){background:#dff1f4;color:#092739;font-weight:750}
+.bank-page .paired-sheet .sheet-link.is-linked{background:linear-gradient(to left,#178471 62%,transparent 0) center/8px 2px repeat-x}
+.bank-page .paired-sheet .sheet-link.is-difference{background:linear-gradient(to left,#c17b16 62%,transparent 0) center/8px 2px repeat-x}
+.bank-page .paired-sheet .sheet-status{border-radius:1rem;cursor:pointer}
+.bank-page .row-detail{inset:0 auto 0 0;margin:0;height:100dvh;max-height:100dvh;width:min(30rem,100vw);border-radius:0 1.1rem 1.1rem 0;padding:1.4rem}
+.bank-page .row-detail::backdrop{background:#0b29435e}
+.bank-page .detail-operands .detail-delta{background:#fff0d6;color:#713d07;font-weight:700;border-radius:.35rem;padding:.2rem .4rem}
+.bank-page .row-audit{background:#f0f8f8;border:1px solid #bddbd7;border-radius:.65rem;padding:.75rem}
+.bank-page .result-balance{display:flex;flex-wrap:wrap;gap:.45rem .9rem;border:1px solid #d5e4ec;background:#f2f7fb;padding:.6rem .8rem;border-radius:.7rem;margin-block:.6rem;color:#344a5c;font-size:.86rem}
+.bank-page .result-balance summary{color:#006762;font-weight:650;cursor:pointer}
+.bank-page .result-balance p{margin:.5rem 0 0}
+.bank-page #file-review{margin:.8rem 0;color:#315667}
+.bank-page #file-review summary{cursor:pointer}
+.bank-page .mapping-dialog{width:min(68rem,calc(100vw - 2rem));max-width:none;max-height:calc(100dvh - 2rem);margin:auto;box-sizing:border-box;padding:0;border:1px solid #c9dde5;border-radius:1.1rem;background:#f1f8fc;color:#092739;box-shadow:0 20px 70px #123b5460;overflow:auto;line-height:1.5}
+.mapping-dialog::backdrop{background:#102f4770}
+body:has(.mapping-dialog[open]){overflow:hidden}
+.mapping-dialog .map-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-block-end:1px solid #d5e4ec;background:#f7fbff;padding:.65rem 1.2rem}
+.mapping-dialog .map-steps{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;font-size:.82rem;color:#465b6e}
+.mapping-dialog .map-steps strong{border-radius:999px;background:#d6efeb;color:#005d56;padding:.22rem .65rem}
+.mapping-dialog .map-close{border:0;background:transparent;color:#34546a;font-size:1.6rem;min-width:2.5rem;cursor:pointer}
+.mapping-dialog .map-heading{padding:.9rem 1.3rem .6rem}
+.mapping-dialog .map-heading h2{color:#092739;font-size:clamp(1.3rem,3vw,1.9rem);margin:.1rem 0;outline:none}
+.mapping-dialog .map-heading p{margin:.15rem 0;color:#415a6c}
+.mapping-dialog .map-eyebrow{display:inline-block;background:#d1ede9;border-radius:999px;padding:.18rem .62rem;font-weight:700;font-size:.79rem}
+.mapping-dialog #map-body{margin:0 1.25rem}
+.map-grid{display:grid;gap:.55rem;border:1px solid #cadfe9;background:#e8f4fa;border-radius:.9rem;padding:.75rem}
+.map-pair{display:grid;grid-template-columns:minmax(0,1fr) clamp(5.15rem,15vw,9.5rem) minmax(0,1fr);align-items:center;gap:.4rem}
+.map-headings strong{text-align:center;background:#d4e8f5;border-radius:.65rem;padding:.48rem .15rem;font-size:.94rem}
+.mapping-dialog .map-choice{display:block;min-width:0;margin:0}
+.mapping-dialog .map-choice select{appearance:auto;width:100%;min-height:2.75rem;background:#f6fbfd;color:#15304a;border:1px solid #a9c5d5;border-radius:.6rem;padding:.35rem .55rem;font:inherit}
+.mapping-dialog .map-pair:has(.pending) .map-choice select{background:#fff7e8;border-color:#d4a759}
+.map-connector{position:relative;display:flex;align-items:center;justify-content:center;color:#007971;min-height:2rem;text-align:center;isolation:isolate}
+.map-connector::before{content:"";position:absolute;inset-inline:0;top:50%;border-block-start:2px solid currentColor;z-index:-1}
+.map-connector::after{content:"";position:absolute;inset-inline:0;top:calc(50% - .28rem);height:.56rem;background:radial-gradient(circle,currentColor 55%,transparent 64%) left center/.56rem .56rem no-repeat,radial-gradient(circle,currentColor 55%,transparent 64%) right center/.56rem .56rem no-repeat}
+.map-connector.pending{color:#9e6100}.map-connector.pending::before{border-block-start-style:dashed}
+.map-tag{background:#daf1ed;color:#006258;border-radius:999px;font-size:.73rem;font-weight:700;padding:.2rem .38rem;white-space:nowrap}
+.map-connector:not(.pending) .map-tag::after{content:" ←"}
+.map-connector.pending .map-tag{background:#fff0d4;color:#7a4500}
+.map-footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.55rem;padding:.7rem 1.25rem;background:#f1f8fc;border-block-start:1px solid #d5e6f0}
+.mapping-dialog #map-confirm{width:auto;margin:0;padding:.5rem .85rem;font:inherit;font-weight:750;cursor:pointer}
+.mapping-dialog #map-mode{background:none;border:0;color:#006962;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:2.6rem;padding:.2rem}
+.mapping-dialog #map-error{color:#8e2c32;margin:.45rem 1.3rem;font-size:.85rem}.mapping-dialog #map-error:empty{display:none}
+.map-sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;padding-block-end:.65rem}
+.map-sheet{min-width:0;background:#fff;border:1px solid #c9dfe9;border-radius:.7rem;overflow:hidden}
+.map-sheet h3{margin:0;background:#dceff4;padding:.55rem;font-size:1rem;text-align:center}
+.map-sheet-scroll{overflow:auto}
+.map-sheet table{width:100%;border-collapse:collapse;white-space:nowrap}
+.map-sheet :is(th,td){border:1px solid #d8e6ed;text-align:center;padding:.3rem .4rem;font-size:.8rem}
+.map-sheet thead tr:first-child{background:#edf4f8;color:#354b5b}
+.map-sheet .map-assigned{background:#e3f7ef}
+.map-sheet thead select{display:block;margin:.2rem auto 0;min-height:1.85rem;font:inherit;color:#00564e;background:#f1faf9;border:1px solid #b5d5cf;border-radius:.35rem}
+.map-sheet-tab{display:inline-block;margin:.25rem .4rem;border-radius:.3rem;background:#d8f1eb;padding:.1rem .4rem;font-size:.81rem}
+.map-source-options{padding:.45rem;color:#34546a;font-size:.81rem}.map-source-options label{display:block;margin:.23rem 0}.map-source-options select{font:inherit;margin-inline-start:.5rem}
+@media(max-width:600px){
+  .bank-page .bank-intro{padding-block:1.15rem 1rem;gap:.8rem}
+  .bank-page .bank-copy h1{margin:.25rem 0;font-size:1.6rem}
+  .bank-page #workspace .drop,.bank-page #workspace .drop[data-side=book]{min-height:7.3rem;gap:.28rem;padding:.35rem}
+  .bank-page #workspace .drop .file-symbol{width:2.1rem;height:2.1rem}
+  .bank-page #workspace .drop .file-symbol svg{width:1.35rem;height:1.35rem}
+  .bank-page #workspace .drop strong{font-size:.92rem}
+  .bank-page #workspace .uploads{gap:.5rem}
+  .map-sheets{grid-template-columns:minmax(0,1fr)}
+  .mapping-dialog #map-body{margin-inline:.5rem}.map-grid{padding:.4rem}.map-pair{gap:.2rem}
+  .mapping-dialog .map-choice select{font-size:.76rem;padding-inline:.18rem}
+  .map-headings strong{font-size:.74rem}.map-tag{font-size:.64rem;padding-inline:.22rem}
+}
+.bank-page #workspace .drop.is-dragging{border:2px solid #007971;background:#d9f3ed}
+.bank-page .report-assistant-header{display:flex;align-items:center;justify-content:space-between}
+.bank-page .report-assistant-header button{background:none;border:0;color:#315676;font-size:1.55rem;cursor:pointer}
+.bank-page .report-quick{display:flex;gap:.45rem;flex-wrap:wrap;margin-block:.6rem}
+.bank-page .report-quick button{cursor:pointer;background:#e8f4f8;border:1px solid #c5dce7;border-radius:.65rem;color:#153a55;font:inherit;font-size:.81rem;padding:.28rem .5rem}
+@media(min-width:1040px){
+  .bank-page .workspace:has(#result-assistant[open]){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(17rem,1fr);align-items:start}
+  .bank-page .workspace:has(#result-assistant[open]) #file-review{grid-column:1/-1}
+  .bank-page #result-assistant[open]{position:sticky;top:.7rem}
+}

@@ -1,0 +1,51 @@
+/* Run against a local static preview: node tests/reconciliation-modal.browser.cjs */
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch();
+ try {
+  const p=await b.newPage({viewport:{width:1440,height:940}});
+  const exceptions=[];p.on('pageerror',e=>exceptions.push(e.message));
+  await p.goto(process.env.RECONCILIATION_PREVIEW||'http://127.0.0.1:8765/');
+  assert.equal(await p.locator('#results').isHidden(),true);
+  await p.locator('#demo').click();
+  await p.getByRole('dialog',{name:'ستون‌های پیشنهادی'}).waitFor();
+  const select=p.getByLabel('صورت‌حساب بانک، تاریخ',{exact:true});
+  const ledgerSelect=p.getByLabel('دفتر حسابداری، تاریخ',{exact:true});
+  assert.equal(await select.inputValue(),'0');
+  await select.selectOption('2');
+  await ledgerSelect.selectOption('3');
+  assert.equal(await select.inputValue(),'2');
+  assert.equal(await ledgerSelect.inputValue(),'3');
+  await p.locator('#map-cancel').click();
+  await p.locator('#run').click();
+  assert.equal(await select.inputValue(),'0','cancel keeps original mapping');
+  assert.equal(await ledgerSelect.inputValue(),'0','cancel keeps ledger mapping too');
+  if(process.env.RECONCILIATION_SCREENSHOTS)await p.screenshot({path:process.env.RECONCILIATION_SCREENSHOTS+'/mapping.png'});
+  await p.locator('#map-mode').click();
+  assert.equal(await p.locator('.map-sheet table').count(),2);
+  const advanced=p.getByLabel('صورت‌حساب بانک، نقش ستون تاریخ',{exact:true});
+  await advanced.selectOption('');
+  await p.locator('#map-confirm').click();
+  assert.match(await p.locator('#map-error').textContent(),/ستون تاریخ/);
+  await advanced.selectOption('date');
+  await p.locator('#map-confirm').click();
+  assert.equal(await p.locator('#mapping-dialog').isHidden(),true);
+  await p.getByRole('button',{name:'همهٔ ردیف‌ها'}).click();
+  assert.equal(await p.locator('.paired-sheet tbody tr').count(),8);
+  await p.getByRole('button',{name:/جزئیات: تطبیق‌شده/}).first().click();
+  await p.getByRole('dialog',{name:'تطبیق‌شده'}).waitFor();
+  await p.keyboard.press('Escape');
+  await p.locator('#result-assistant>summary').click();
+  await p.getByRole('button',{name:'خلاصهٔ نتیجه'}).click();
+  assert.match(await p.locator('#guide-answer').innerText(),/۲ جفت تطبیق‌شده/);
+  if(process.env.RECONCILIATION_SCREENSHOTS)await p.screenshot({path:process.env.RECONCILIATION_SCREENSHOTS+'/result.png'});
+  await p.setViewportSize({width:390,height:844});await p.reload();
+  assert.ok(await p.locator('#run').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+  await p.locator('#demo').click();
+  await p.getByRole('dialog',{name:'ستون‌های پیشنهادی'}).waitFor();
+  assert.ok(await p.locator('#mapping-dialog').evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+  assert.deepEqual(exceptions,[]);
+  console.log('Passed: desktop and mobile, interactive suggestions, cancellation, two advanced sheets, validation, results, side detail and assistant');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1);});

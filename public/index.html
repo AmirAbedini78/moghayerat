@@ -6,8 +6,8 @@
 <meta content="#122942" name="theme-color"/><link href="./site.css" rel="stylesheet"/><link rel="stylesheet" href="./landing-v8.css"><link rel="stylesheet" href="./bank-v11.css"/><link rel="stylesheet" href="./bank-studio-12.css">
 <link rel="stylesheet" href="./reconciliation-workspace.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مغایرت‌گیری بانکی میز حساب","description":"تطبیق صورت‌حساب بانکی و دفتر حسابداری از فایل اکسل یا CSV","url":"https://moghayerat.bcsrp.ir/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fa"}</script>
-<link rel="stylesheet" href="./reconciliation-review.css">
-<link rel="stylesheet" href="./reconciliation-design.css">
+<link rel="stylesheet" href="./reconciliation-review.css?v=design3">
+<link rel="stylesheet" href="./reconciliation-design.css?v=design3">
 </head>
 <body class="bank-page" data-tool="bank">
 <a class="skip-workspace" href="#main-content">رفتن به محتوای اصلی</a>
@@ -17,19 +17,19 @@
 
 <section class="bank-intro" aria-labelledby="intro-title">
   <div class="bank-copy">
-    <span class="recon-eyebrow"><span aria-hidden="true">✦</span> ابزار حسابداری میز حساب</span>
-    <h1 id="intro-title">مغایرت‌گیری بانکی <em>در اکسل</em></h1>
+    <h1 id="intro-title">مغایرت‌گیری بانکی در اکسل<br><em>با دستیار هوش مصنوعی</em></h1>
     <p>صورت‌حساب بانک و دفتر حسابداری را وارد کنید. تطبیق‌ها و اختلاف‌ها را کنار هم ببینید و گزارش اکسل بگیرید.</p>
   </div>
   <div class="card main-card" id="workspace">
-    <div class="card-title"><div><h2>دو فایل خود را انتخاب کنید</h2><p>برای هر طرف، یک فایل اکسل یا CSV</p></div><span class="file-badge" dir="ltr">XLSX / CSV</span></div>
+    <h2 class="sr-only">دو فایل خود را انتخاب کنید</h2>
     <div class="uploads">
-      <label class="drop" data-side="bank"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5M4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M4 20h16"/></svg></span><strong>صورت‌حساب بانک</strong><small id="bank-filename">انتخاب فایل بانک</small><input accept=".xlsx,.csv" id="bank-file" aria-label="انتخاب فایل صورت‌حساب بانک" type="file"></label>
-      <label class="drop" data-side="book"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13v16H6a2 2 0 0 1 0-4h12M8 8h6m-6 4h6M5 4v14"/></svg></span><strong>دفتر حسابداری</strong><small id="book-filename">انتخاب فایل دفتر</small><input accept=".xlsx,.csv" id="book-file" aria-label="انتخاب فایل دفتر حسابداری" type="file"></label>
+      <label class="drop" data-side="bank"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5M4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M4 20h16"/></svg></span><span class="source-format" dir="ltr">XLSX / CSV</span><strong>صورت‌حساب بانک</strong><small id="bank-filename">انتخاب فایل بانک</small><input accept=".xlsx,.csv" id="bank-file" aria-label="انتخاب فایل صورت‌حساب بانک" type="file"></label>
+      <label class="drop" data-side="book"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13v16H6a2 2 0 0 1 0-4h12M8 8h6m-6 4h6M5 4v14"/></svg></span><span class="source-format" dir="ltr">XLSX / CSV</span><strong>دفتر حسابداری</strong><small id="book-filename">انتخاب فایل دفتر</small><input accept=".xlsx,.csv" id="book-file" aria-label="انتخاب فایل دفتر حسابداری" type="file"></label>
     </div>
     <form id="match-form">
       <button class="primary" id="run" type="submit">بررسی و نمایش مغایرت‌ها <span aria-hidden="true">←</span></button>
       <p class="message" id="match-status" role="status"></p>
+      <button class="map-open" id="map-open" type="button">تنظیم دستی ستون‌ها</button>
       <div class="upload-actions"><button class="demo-link" id="demo" type="button">فایل ندارید؟ با نمونه امتحان کنید</button>
       <details class="advanced-options"><summary>تنظیمات تطبیق</summary><div class="run-controls"><label>بازهٔ اختلاف تاریخ<select id="date-window"><option value="0">همان روز</option><option value="1">تا ۱ روز</option><option selected value="3">تا ۳ روز</option><option value="7">تا ۷ روز</option></select></label><label class="consent"><input id="remember" type="checkbox"><span>نگاشت ستون‌ها را در همین مرورگر به خاطر بسپار</span></label></div></details></div>
     </form>
@@ -40,9 +40,10 @@
 
 <div class="card results" hidden="" id="results" tabindex="-1"></div><details class="assistant-disclosure" id="result-assistant" hidden><summary><span aria-hidden="true">✦</span> دستیار حسابداری <small>دربارهٔ نتیجه بپرسید</small></summary>
   <aside aria-labelledby="ai-title" class="card assistant">
-    <h2 id="ai-title">از نتیجه چه می‌خواهید بدانید؟</h2>
+    <div class="report-assistant-header"><h2 id="ai-title">✦ دستیار حسابداری</h2><button id="assistant-close" type="button" aria-label="بستن دستیار">×</button></div>
     <p>راهنمای گزارش بر اساس نتیجهٔ همین تطبیق پاسخ می‌دهد. سؤال و فایل‌ها در مرورگر می‌مانند.</p>
     <form id="report-guide"><label for="report-question">سؤال شما</label><textarea id="report-question" rows="2" maxlength="240" placeholder="مثلاً: چند ردیف فقط در بانک است؟" required></textarea><button class="secondary">پاسخ از همین گزارش</button></form>
+    <div class="report-quick" aria-label="سؤال‌های پیشنهادی"><button type="button">خلاصهٔ نتیجه</button><button type="button">اختلاف مبلغ</button><button type="button">موارد تکراری</button></div>
     <div class="answer" id="guide-answer" role="status" hidden></div>
     <details class="ai-options"><summary>تحلیل با مدل هوش مصنوعی</summary><p>در این حالت فقط شمار ردیف‌ها و موضوع انتخابی ارسال می‌شود، نه فایل و نه متن سؤال بالا.</p>
       <label>موضوع سؤال<select id="question"><option value="overview">خلاصهٔ نتیجه چیست؟</option><option value="unmatched">اختلاف‌ها را از کجا بررسی کنم؟</option><option value="duplicate">چطور موارد تکراری را بررسی کنم؟</option></select></label>
@@ -54,8 +55,14 @@
     </details>
   </aside>
 </details>
-<section hidden id="file-review" aria-label="بازبینی فایل‌ها"><h2>بازبینی فایل‌ها</h2><section id="column-overview" class="column-overview" hidden aria-labelledby="column-title"></section><div id="advanced-columns" class="advanced-sheets" hidden><div id="bank-map"></div><div id="book-map"></div></div></section></section>
+<details hidden id="file-review" aria-label="ابزارهای فایل"><summary>ابزارهای فایل و ویرایش داده‌ها</summary><div id="advanced-columns" class="advanced-sheets"><div id="bank-map"></div><div id="book-map"></div></div></details></section>
 <section class="learn"><div class="section-title"><h2>راهنمای مغایرت‌گیری</h2></div><div class="faq"><details><summary>مغایرت‌گیری بانکی چیست؟</summary><p>در مغایرت‌گیری، تراکنش‌های صورت‌حساب بانک با ثبت‌های دفتر حسابداری مقایسه می‌شوند تا واریزها و برداشت‌های جاافتاده، ثبت تکراری و اختلاف زمان ثبت مشخص شوند.</p></details><details><summary>تطبیق خودکار چگونه انجام می‌شود؟</summary><p>ابزار ابتدا شناسهٔ پیگیری و مبلغ یکسان را در بازهٔ تاریخ بررسی می‌کند. سپس ردیف‌های یکتای هم‌مبلغ و هم‌تاریخ را می‌سنجد. گزینه‌های مبهم برای تأیید شما نمایش داده می‌شوند.</p></details><details><summary>ستون‌های لازم و محدودیت فایل چیست؟</summary><p>تاریخ و مبلغ لازم‌اند. مبلغ می‌تواند در یک ستون علامت‌دار یا دو ستون دریافت و پرداخت باشد. شناسهٔ پیگیری و شرح اختیاری‌اند. برای حفظ صفر ابتدای شناسه، ستون پیگیری را هنگام تهیهٔ فایل به صورت متن ذخیره کنید. هر فایل می‌تواند حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده داشته باشد.</p></details></div></section></main>
-<footer><div class="container foot"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><a href="./account.html">ورود برای نگهداری گزارش‌ها ←</a></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
+<footer><div class="container foot"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
+  <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>✓ بارگذاری فایل‌ها</span><strong aria-current="step">۲ تنظیم ستون‌ها</strong><span>۳ نتیجه</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
+  <div class="map-heading"><p class="map-eyebrow">✦ پیشنهاد خودکار</p><h2 id="map-title" tabindex="-1">ستون‌های پیشنهادی</h2><p id="map-subtitle"></p></div>
+  <div id="map-body"></div><p id="map-error" role="alert"></p>
+  <footer class="map-footer"><button id="map-confirm" type="button">تأیید و بررسی</button><button id="map-mode" type="button">تنظیم پیشرفته در جدول</button></footer>
+</dialog>
+<dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><a href="./account.html">ورود برای نگهداری گزارش‌ها ←</a></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
 <dialog aria-labelledby="settings-title" id="settings"><form method="dialog"><button aria-label="بستن" class="ghost close">×</button></form><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></dialog>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs" type="module"></script><script type="module" src="./service-account-v11.mjs"></script></body></html>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=design3" type="module"></script><script type="module" src="./service-account-v11.mjs"></script></body></html>
