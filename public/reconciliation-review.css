@@ -8,3 +8,22 @@
 .row-detail{border:1px solid #d6e4ec;border-radius:1.1rem;max-width:min(36rem,calc(100% - 2rem));padding:1.35rem;color:#15304a}.row-detail::backdrop{background:#102e48aa}
 .drop:focus-within,.workspace :focus-visible{outline:2px solid #176a6a;outline-offset:3px}
 @media(max-width:520px){.column-overview{padding:.75rem}.column-pair{grid-template-columns:minmax(0,1fr) minmax(4rem,0.65fr) minmax(0,1fr)}.column-link,.column-chip{font-size:.8125rem}}
+
+/* A single scroll region keeps both source sheets aligned at every zoom level. */
+.paired-sheet{min-inline-size:50rem;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.paired-sheet th,.paired-sheet td{padding:.52rem .45rem;border-block-end:1px solid #dfe8ef;border-inline-end:1px solid #e8eef3;overflow-wrap:anywhere}
+.paired-sheet tr:nth-child(even) .sheet-data{background:#f8fafc}
+.paired-sheet th.sheet-bank{background:#dcebf7;color:#163d60}
+.paired-sheet th.sheet-book{background:#dcefe9;color:#184d41}
+.paired-sheet .sheet-empty{color:#53677b;background:#f3f6f9}
+.paired-sheet .sheet-amount{text-align:end}
+.paired-sheet .amount-gap,.paired-sheet tr:nth-child(even) .amount-gap{background:#fff0d6;color:#713d07;font-weight:700}
+.paired-sheet .sheet-link{width:7rem;text-align:center;background:#fff}
+.paired-sheet .is-linked{background:linear-gradient(to left,#287370 60%,transparent 0) center/8px 2px repeat-x}
+.sheet-status{padding:.27rem .38rem;margin:0;border:1px solid #ccdde9;border-radius:.5rem;background:#edf5fb;color:#183851;font:inherit;font-size:.81rem;cursor:pointer}
+.sheet-status:hover{border-color:#176a6a}.sheet-status:focus-visible{outline:2px solid #176a6a;outline-offset:2px}
+.status-amount,.status-review{background:#fff0d6;color:#713d07}.status-matched{background:#e2f1e9;color:#164e3e}
+.status-error{background:#faeaeb;color:#802c39}
+.row-detail{max-block-size:calc(100dvh - 2rem);overflow:auto}
+.detail-operands{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.45rem .8rem;padding:.75rem;background:#f3f7fa;border-radius:.6rem;overflow-wrap:anywhere}
+.detail-operands dd{margin:0}.row-audit{margin-block:1rem}.row-audit summary{cursor:pointer;color:#153f55}

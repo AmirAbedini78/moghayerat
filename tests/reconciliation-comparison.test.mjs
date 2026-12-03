@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {reconcile} from '../public/engine.mjs';
+import {comparisonRows} from '../public/reconciliation-comparison.mjs';
+const a=(row,ref,amount,date=20500)=>({row,ref,amount:BigInt(amount),date,description:''});
+const current={window:3,bank:{clean:[a(2,'match',9007199254740993n),a(3,'diff',120),a(4,'dup',30),a(5,'dup',60),a(6,'sign',-50),a(7,'late',10),a(8,'candidate',200)],errors:[{row:9,message:'bad'}]},book:{clean:[a(2,'match',9007199254740993n),a(3,'diff',110,20501),a(4,'dup',40),a(5,'sign',50),a(6,'late',20,20504),a(7,'other',200,20502),a(8,'only',300)],errors:[{row:9,message:'bad'}]}};
+const data=reconcile(current.bank.clean,current.book.clean,3);
+const {differences,all}=comparisonRows(data,current);
+assert.equal(data.matched.length,1);
+assert.deepEqual(differences.filter(r=>r.kind==='amount').map(r=>[r.bank.row,r.book.row,r.bank.amount-r.book.amount]),[[3,3,10n]]);
+assert.equal(differences.filter(r=>r.kind==='review').length,1);
+assert.equal(differences.filter(r=>r.kind==='error').length,2);
+assert.equal(all.filter(r=>r.bank).length,8);
+assert.equal(all.filter(r=>r.book).length,8);
+assert.equal(all.filter(r=>r.kind==='matched').length,1);
+assert.equal(all.filter(r=>r.bank&&r.book).length,2);
+assert.deepEqual(comparisonRows({left:[],right:[],matched:[],candidates:new Map()},{window:0,bank:{clean:[],errors:[]},book:{clean:[],errors:[]}}),{differences:[],all:[]});
+console.log('10 comparison checks passed');
