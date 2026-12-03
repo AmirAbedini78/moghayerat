@@ -16,6 +16,7 @@ while IFS= read -r -d '' item; do
   cp -- "$source/$item" "$stage/$item"
 done
 test -s "$stage/index.html" && test -s "$stage/bank-v11.mjs"
+cp -- "$repo/deploy/preview-account.html" "$stage/account.html"
 sed -i 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' "$stage/index.html"
 printf 'User-agent: *\nDisallow: /\n' > "$stage/robots.txt"
 printf '%s\n' 'Header set X-Robots-Tag "noindex, nofollow"' > "$stage/.htaccess"

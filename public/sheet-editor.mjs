@@ -96,7 +96,7 @@ export class SheetEditor {
         input.onchange=()=>this.commit(r,c,input.value);
         input.onkeydown=event=>{
           if(event.key==='F2'){event.preventDefault();formula.focus();}
-          if(event.key==='Enter'){event.preventDefault();input.blur();}
+          if(event.key==='Enter'){event.preventDefault();input.onchange=null;this.commit(r,c,input.value);input.blur();}
         };
         td.append(input);
       });

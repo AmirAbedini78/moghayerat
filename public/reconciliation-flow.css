@@ -1,0 +1,33 @@
+.bank-page [hidden]{display:none!important}
+.bank-page .top .bar{justify-content:flex-start;gap:.55rem 1rem}
+.bank-page .top .account-link{margin-inline-start:auto}
+.bank-page .flow-link{background:none;border:0;padding:.28rem .4rem;color:#006962;font:inherit;font-weight:700;font-size:.84rem;cursor:pointer}
+.bank-page .flow-link:hover{text-decoration:underline}
+.bank-page #results .flow-header-actions{display:flex;gap:.38rem;flex-wrap:wrap;justify-content:end}
+.bank-page .flow-header-actions .secondary{margin:0;color:#006359;border-radius:.58rem;background:#fff;border:1px solid #94b9b5;font:inherit;font-size:.86rem;font-weight:700;padding:.46rem .72rem;cursor:pointer}
+.bank-page dialog.flow-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(34rem,calc(100vw - 1.5rem));max-width:none;max-height:calc(100dvh - 1.5rem);margin:auto;padding:0;overflow:auto;background:#f8fbfd;border:1px solid #bfd9e4;border-radius:1rem;color:#0b283d;box-shadow:0 20px 60px #123b5460}
+.bank-page dialog.flow-dialog:not([open]){display:none}
+.bank-page dialog.flow-dialog.flow-wide{width:min(70rem,calc(100vw - 1.5rem))}
+.bank-page dialog.flow-dialog::backdrop{background:#102f4770}
+body:has(.flow-dialog[open]){overflow:hidden}
+.bank-page .flow-dialog-head{display:flex;justify-content:space-between;align-items:start;gap:.7rem;padding:.85rem 1.1rem;background:#edf6fb;border-block-end:1px solid #d2e6ef}
+.bank-page .flow-dialog-head h2{color:#102b40;margin:0;font-size:1.35rem}
+.bank-page .flow-dialog-head p{margin:0;color:#3d6477;font-size:.78rem}
+.bank-page .flow-dialog-head form{margin:0}
+.bank-page .flow-close{background:none;color:#31546c;border:0;min-width:2.35rem;min-height:2.35rem;font-size:1.55rem;cursor:pointer}
+.bank-page .flow-dialog-body{padding:.8rem 1.1rem}
+.bank-page .flow-dialog-body p{margin:.2rem 0 .7rem;color:#475f72;font-size:.88rem;line-height:1.75}
+.bank-page .flow-dialog-footer{position:sticky;bottom:0;padding:.64rem 1.1rem;border-block-start:1px solid #d6e5ec;background:#f8fbfd}
+.bank-page .flow-primary,.bank-page .flow-secondary,.bank-page .flow-file-switch button,.bank-page .flow-filter-grid button{margin:0;min-height:2.45rem;border:1px solid #afcad9;border-radius:.58rem;padding:.33rem .65rem;background:#fff;color:#005e58;font:inherit;font-size:.86rem;cursor:pointer}
+.bank-page .flow-primary,.bank-page .flow-file-switch button[aria-pressed=true],.bank-page .flow-filter-grid button[aria-pressed=true]{background:#006b64;color:#fff;border-color:#006b64;font-weight:700}
+.bank-page .flow-field{display:grid;gap:.45rem;color:#10354d;font-weight:700}.bank-page .flow-field select{font:inherit;background:#fff;color:#17364b;border:1px solid #bbd2df;border-radius:.55rem;padding:.42rem}
+.bank-page .flow-check{display:flex;gap:.45rem;align-items:center;margin-top:.7rem}
+.bank-page .flow-file-switch,.bank-page .flow-filter-grid{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .65rem}
+.bank-page .flow-dialog .flow-file-panels{display:block}
+.bank-page .flow-dialog .flow-sheet-editor{min-width:0;background:#fff;border:1px solid #c8dfe8;border-radius:.72rem;padding:.45rem;overflow:auto}
+.bank-page .flow-dialog .mapping{margin-top:.65rem;background:#edf6fa;border:1px solid #cde2ec;border-radius:.6rem;padding:.5rem}
+.bank-page .flow-dialog :is(.mapping summary,.flow-report-audit summary){cursor:pointer;color:#285b6e}
+.bank-page .flow-report-audit{margin:.75rem 0 0;border-top:1px solid #d5e5ee;padding-top:.45rem}
+.bank-page .flow-help-steps{margin:.15rem 0;padding-inline-start:1.4rem}
+.bank-page .flow-help-steps>li{padding:.4rem .1rem;border-block-end:1px solid #e0edf3;color:#0c4f54}
+@media(max-width:550px){.bank-page .top .bar{gap:.15rem .4rem}.bank-page .top .bar .account-link{padding:.28rem;font-size:.77rem}.bank-page #results .flow-header-actions{justify-content:start}.bank-page .flow-dialog-head,.bank-page .flow-dialog-body,.bank-page .flow-dialog-footer{padding-inline:.65rem}}

@@ -8,15 +8,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مغایرت‌گیری بانکی میز حساب","description":"تطبیق صورت‌حساب بانکی و دفتر حسابداری از فایل اکسل یا CSV","url":"https://moghayerat.bcsrp.ir/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fa"}</script>
 <link rel="stylesheet" href="./reconciliation-review.css?v=design3">
 <link rel="stylesheet" href="./reconciliation-design.css?v=design3">
-<link rel="stylesheet" href="./reconciliation-result.css?v=result2">
+<link rel="stylesheet" href="./reconciliation-result.css?v=flow1">
+<link rel="stylesheet" href="./reconciliation-flow.css?v=flow1">
 </head>
 <body class="bank-page" data-tool="bank">
 <a class="skip-workspace" href="#main-content">رفتن به محتوای اصلی</a>
 <a class="skip" href="#workspace">رفتن به ابزار</a>
-<header class="top"><div class="container bar"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><a class="account-link" href="./account.html">ورود / حساب کاربری</a></div></header>
+<header class="top"><div class="container bar"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><button id="help-open" type="button" class="flow-link">راهنما</button><a class="account-link" href="./account.html">ورود / حساب کاربری</a></div></header>
 <main class="container" id="main-content" tabindex="-1">
 
-<section class="bank-intro" aria-labelledby="intro-title">
+<section class="bank-intro" id="upload-view" aria-labelledby="intro-title">
   <div class="bank-copy">
     <h1 id="intro-title">مغایرت‌گیری بانکی در اکسل<br><em>با دستیار هوش مصنوعی</em></h1>
     <p>صورت‌حساب بانک و دفتر حسابداری را وارد کنید. تطبیق‌ها و اختلاف‌ها را کنار هم ببینید و گزارش اکسل بگیرید.</p>
@@ -32,7 +33,7 @@
       <p class="message" id="match-status" role="status"></p>
       <button class="map-open" id="map-open" type="button">تنظیم دستی ستون‌ها</button>
       <div class="upload-actions"><button class="demo-link" id="demo" type="button">فایل ندارید؟ با نمونه امتحان کنید</button>
-      <details class="advanced-options"><summary>تنظیمات تطبیق</summary><div class="run-controls"><label>بازهٔ اختلاف تاریخ<select id="date-window"><option value="0">همان روز</option><option value="1">تا ۱ روز</option><option selected value="3">تا ۳ روز</option><option value="7">تا ۷ روز</option></select></label><label class="consent"><input id="remember" type="checkbox"><span>نگاشت ستون‌ها را در همین مرورگر به خاطر بسپار</span></label></div></details></div>
+      <button id="options-open" class="flow-link" type="button">تنظیمات تطبیق</button></div>
     </form>
   </div>
   <p class="local-note"><span aria-hidden="true">✓</span> فایل‌ها برای تطبیق از مرورگر شما خارج نمی‌شوند.</p>
@@ -57,8 +58,27 @@
     </details>
   </aside>
 </details>
-<details hidden id="file-review" aria-label="ابزارهای فایل"><summary>ابزارهای فایل و ویرایش داده‌ها</summary><div id="advanced-columns" class="advanced-sheets"><div id="bank-map"></div><div id="book-map"></div></div></details></section>
-<section class="learn"><div class="section-title"><h2>راهنمای مغایرت‌گیری</h2></div><div class="faq"><details><summary>مغایرت‌گیری بانکی چیست؟</summary><p>در مغایرت‌گیری، تراکنش‌های صورت‌حساب بانک با ثبت‌های دفتر حسابداری مقایسه می‌شوند تا واریزها و برداشت‌های جاافتاده، ثبت تکراری و اختلاف زمان ثبت مشخص شوند.</p></details><details><summary>تطبیق خودکار چگونه انجام می‌شود؟</summary><p>ابزار ابتدا شناسهٔ پیگیری و مبلغ یکسان را در بازهٔ تاریخ بررسی می‌کند. سپس ردیف‌های یکتای هم‌مبلغ و هم‌تاریخ را می‌سنجد. گزینه‌های مبهم برای تأیید شما نمایش داده می‌شوند.</p></details><details><summary>ستون‌های لازم و محدودیت فایل چیست؟</summary><p>تاریخ و مبلغ لازم‌اند. مبلغ می‌تواند در یک ستون علامت‌دار یا دو ستون دریافت و پرداخت باشد. شناسهٔ پیگیری و شرح اختیاری‌اند. برای حفظ صفر ابتدای شناسه، ستون پیگیری را هنگام تهیهٔ فایل به صورت متن ذخیره کنید. هر فایل می‌تواند حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده داشته باشد.</p></details></div></section></main>
+</section>
+<dialog class="flow-dialog" id="match-options" aria-labelledby="match-options-title">
+<header class="flow-dialog-head"><div><p>میز حساب · تطبیق تراکنش‌ها</p><h2 id="match-options-title">تنظیمات تطبیق</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن تنظیمات">×</button></form></header>
+<div class="flow-dialog-body"><label class="flow-field">فاصلهٔ مجاز تاریخ
+<select id="date-window"><option value="0">همان روز</option><option value="1">تا ۱ روز</option><option selected value="3">تا ۳ روز</option><option value="7">تا ۷ روز</option></select></label>
+<p>این بازه برای بررسی ردیف‌های دارای شناسهٔ یکسان و پیشنهاد جفت به کار می‌رود.</p>
+<label class="flow-check"><input id="remember" type="checkbox"> نگاشت ستون‌ها را در همین مرورگر به خاطر بسپار.</label></div>
+<footer class="flow-dialog-footer"><button id="options-apply" type="button" class="flow-primary">اعمال تنظیمات</button></footer></dialog>
+<dialog class="flow-dialog flow-wide" id="file-review" aria-labelledby="file-review-title">
+<header class="flow-dialog-head"><div><p>میز حساب · شیت‌های منبع</p><h2 id="file-review-title">ویرایش داده‌های فایل</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن ویرایشگر">×</button></form></header>
+<div class="flow-dialog-body"><p>تغییرها فقط در این مرورگر اعمال می‌شوند؛ فایل اصلی دست‌نخورده می‌ماند.</p>
+<div class="flow-file-switch" aria-label="انتخاب شیت منبع"><button type="button" id="edit-bank" aria-pressed="true">صورت‌حساب بانک</button><button type="button" id="edit-book" aria-pressed="false">دفتر حسابداری</button></div>
+<div id="advanced-columns" class="flow-file-panels"><section id="bank-map" aria-label="صورت‌حساب بانک"></section><section id="book-map" aria-label="دفتر حسابداری" hidden></section></div></div>
+<footer class="flow-dialog-footer"><button id="edit-recheck" type="button" class="flow-primary">بازبینی و اجرای دوباره</button></footer></dialog>
+<dialog class="flow-dialog flow-wide" id="report-tools" aria-labelledby="report-tools-title">
+<header class="flow-dialog-head"><div><p>میز حساب · نتیجه</p><h2 id="report-tools-title">ابزارهای گزارش</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن ابزارهای گزارش">×</button></form></header>
+<div class="flow-dialog-body" id="report-tools-body"></div></dialog>
+<dialog class="flow-dialog" id="reconciliation-help" aria-labelledby="help-title">
+<header class="flow-dialog-head"><div><p>میز حساب · راهنما</p><h2 id="help-title">راهنمای مغایرت‌گیری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن راهنما">×</button></form></header>
+<div class="flow-dialog-body"><ol class="flow-help-steps"><li><strong>فایل بانک و دفتر را انتخاب کنید.</strong><p>هر فایل می‌تواند اکسل یا CSV، حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده باشد.</p></li><li><strong>ستون‌های تاریخ و مبلغ را تأیید کنید.</strong><p>مبلغ می‌تواند یک ستون علامت‌دار یا دو ستون دریافت و پرداخت باشد. شناسهٔ پیگیری و شرح اختیاری‌اند.</p></li><li><strong>اختلاف‌ها را بررسی کنید.</strong><p>ابتدا شناسه و مبلغ یکسان بررسی می‌شود؛ بعد، ردیف‌های یکتای هم‌مبلغ و هم‌تاریخ. پیشنهادهای مبهم تطبیق قطعی نیستند.</p></li></ol></div></dialog>
+</main>
 <footer><div class="container foot"><a class="brand" href="https://moghayerat.bcsrp.ir/"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
   <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>✓ بارگذاری فایل‌ها</span><strong aria-current="step">۲ تنظیم ستون‌ها</strong><span>۳ نتیجه</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
   <div class="map-heading"><p class="map-eyebrow">✦ پیشنهاد خودکار</p><h2 id="map-title" tabindex="-1">ستون‌های پیشنهادی</h2><p id="map-subtitle"></p></div>
