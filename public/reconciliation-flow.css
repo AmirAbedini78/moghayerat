@@ -30,4 +30,23 @@ body:has(.flow-dialog[open]){overflow:hidden}
 .bank-page .flow-report-audit{margin:.75rem 0 0;border-top:1px solid #d5e5ee;padding-top:.45rem}
 .bank-page .flow-help-steps{margin:.15rem 0;padding-inline-start:1.4rem}
 .bank-page .flow-help-steps>li{padding:.4rem .1rem;border-block-end:1px solid #e0edf3;color:#0c4f54}
+.bank-page .flow-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin:.85rem 0 .35rem;padding:.45rem .7rem;background:#f4f9fb;border:1px solid #d3e4ec;border-radius:.75rem;font-size:.84rem}
+.bank-page .flow-nav ol{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:0;padding:0;list-style:none}
+.bank-page .flow-breadcrumb li{display:flex;align-items:center;gap:.25rem;color:#4a6577}
+.bank-page .flow-breadcrumb li+li::before{content:"‹";color:#8aa5b5;padding-inline:.2rem}
+.bank-page .flow-breadcrumb a{color:#006962;font-weight:700;text-decoration:none}
+.bank-page .flow-breadcrumb a:hover{text-decoration:underline}
+.bank-page .flow-breadcrumb [aria-current]{color:#102b40;font-weight:700}
+.bank-page .flow-steps li+li::before{content:"";display:inline-block;width:1.1rem;height:1px;background:#b7ccd8;margin-inline:.15rem;vertical-align:middle}
+.bank-page .flow-steps button{display:inline-flex;align-items:center;gap:.35rem;margin:0;min-height:2.2rem;padding:.2rem .55rem;border:1px solid transparent;border-radius:2rem;background:none;color:#31546c;font:inherit;font-weight:700;cursor:pointer}
+.bank-page .flow-steps b{display:grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;border:1px solid #9fbccb;background:#fff;font-size:.76rem}
+.bank-page .flow-steps button:not(:disabled):hover{background:#e6f2f0}
+.bank-page .flow-steps button:disabled{color:#97a9b5;cursor:default}
+.bank-page .flow-steps button.is-done b{background:#d9efe9;border-color:#5aa594;color:#00594f}
+.bank-page .flow-steps button[aria-current=step]{border-color:#006b64;background:#fff;color:#00524b}
+.bank-page .flow-steps button[aria-current=step] b{background:#006b64;border-color:#006b64;color:#fff}
+.bank-page #results .filter-count{display:inline-block;min-width:1.3rem;margin-inline-start:.4rem;padding:0 .35rem;border-radius:1rem;background:#e8eff4;color:#2b465a;font-size:.74rem;text-align:center}
+.bank-page #results .filters button[aria-pressed=true] .filter-count{background:#ffffff2e;color:#fff}
+.bank-page #results .result-control-row .filters{flex-wrap:wrap}
+@media(max-width:700px){.bank-page .flow-nav{padding:.4rem .5rem}.bank-page .flow-steps button{padding-inline:.3rem}.bank-page #results .result-control-row .filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:.2rem}.bank-page #results .result-control-row .filters button{white-space:nowrap;flex:none}}
 @media(max-width:550px){.bank-page .top .bar{gap:.15rem .4rem}.bank-page .top .bar .account-link{padding:.28rem;font-size:.77rem}.bank-page #results .flow-header-actions{justify-content:start}.bank-page .flow-dialog-head,.bank-page .flow-dialog-body,.bank-page .flow-dialog-footer{padding-inline:.65rem}}

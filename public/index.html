@@ -10,15 +10,23 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://moghayerat.bcsrp.ir/#organization","name":"میز حساب BCSRP","url":"https://moghayerat.bcsrp.ir/","areaServed":"IR"},{"@type":"WebSite","@id":"https://moghayerat.bcsrp.ir/#website","name":"میز حساب","url":"https://moghayerat.bcsrp.ir/","inLanguage":"fa-IR","publisher":{"@id":"https://moghayerat.bcsrp.ir/#organization"}},{"@type":"WebApplication","@id":"https://moghayerat.bcsrp.ir/#app","name":"مغایرت‌گیری بانکی میز حساب","description":"تطبیق صورت‌حساب بانکی و دفتر حسابداری از فایل اکسل یا CSV","url":"https://moghayerat.bcsrp.ir/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fa","publisher":{"@id":"https://moghayerat.bcsrp.ir/#organization"}},{"@type":"FAQPage","@id":"https://moghayerat.bcsrp.ir/#faq","mainEntity":[{"@type":"Question","name":"مغایرت‌گیری بانکی در میز حساب چگونه انجام می‌شود؟","acceptedAnswer":{"@type":"Answer","text":"صورت‌حساب بانک و دفتر حسابداری را به‌صورت اکسل یا CSV انتخاب می‌کنید، ستون‌های تاریخ و مبلغ را تأیید می‌کنید و ردیف‌های تطبیق‌شده و اختلاف‌ها را کنار هم می‌بینید."}},{"@type":"Question","name":"آیا فایل‌های بانکی روی سرور ذخیره می‌شوند؟","acceptedAnswer":{"@type":"Answer","text":"خیر. خواندن و تطبیق فایل‌ها در مرورگر انجام می‌شود و محتوای فایل برای مقایسه به سرور فرستاده نمی‌شود."}},{"@type":"Question","name":"تاریخ شمسی و مبلغ ریال پشتیبانی می‌شود؟","acceptedAnswer":{"@type":"Answer","text":"بله. تاریخ شمسی و مبلغ ریال یا تومان در تطبیق پشتیبانی می‌شود و گزارش قابل دانلود است."}},{"@type":"Question","name":"حساب کاربری چه چیزی ذخیره می‌کند؟","acceptedAnswer":{"@type":"Answer","text":"پس از ورود، خلاصهٔ گزارش عملیات در حساب ذخیره می‌شود. متن ردیف‌ها و نام فایل‌ها در این خلاصه نیست."}}]}]}</script>
 <link rel="stylesheet" href="./reconciliation-review.css?v=design3">
 <link rel="stylesheet" href="./reconciliation-design.css?v=design3">
-<link rel="stylesheet" href="./reconciliation-result.css?v=flow1">
-<link rel="stylesheet" href="./reconciliation-flow.css?v=flow1">
+<link rel="stylesheet" href="./reconciliation-result.css?v=flow2">
+<link rel="stylesheet" href="./reconciliation-flow.css?v=flow2">
 <link rel="stylesheet" href="./reconciliation-account.css?v=account3">
 </head>
 <body class="bank-page" data-tool="bank">
 <a class="skip-workspace" href="#main-content">رفتن به محتوای اصلی</a>
 <a class="skip" href="#workspace">رفتن به ابزار</a>
-<header class="top"><div class="container bar"><a class="brand" href="#main-content"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="#workspace">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/" target="_blank" rel="noopener">فرمول اکسل</a></nav><button id="help-open" type="button" class="flow-link">راهنما</button><button class="account-link" id="inline-account-open" type="button" aria-haspopup="dialog">حساب کاربری</button></div></header>
+<header class="top"><div class="container bar"><a class="brand" href="#main-content"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span><span>میز حساب<small>BCSRP</small></span></a><nav aria-label="ابزارهای حسابداری"><a aria-current="page" href="#upload">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/" target="_blank" rel="noopener">فرمول اکسل</a></nav><button id="help-open" type="button" class="flow-link">راهنما</button><button class="account-link" id="inline-account-open" type="button" aria-haspopup="dialog">حساب کاربری</button></div></header>
 <main class="container" id="main-content" tabindex="-1">
+<nav class="flow-nav" id="flow-nav" aria-label="مسیر کار مغایرت‌گیری">
+  <ol class="flow-breadcrumb"><li><span>میز حساب</span></li><li><a href="#upload">مغایرت‌گیری بانکی</a></li><li><span id="crumb-current" aria-current="page">بارگذاری فایل‌ها</span></li></ol>
+  <ol class="flow-steps" aria-label="مراحل">
+    <li><button type="button" data-step="upload"><b>۱</b> فایل‌ها</button></li>
+    <li><button type="button" data-step="columns" disabled><b>۲</b> ستون‌ها</button></li>
+    <li><button type="button" data-step="result" disabled><b>۳</b> نتیجه</button></li>
+  </ol>
+</nav>
 
 <section class="bank-intro" id="upload-view" aria-labelledby="intro-title">
   <div class="bank-copy">
@@ -74,9 +82,9 @@
 <div class="flow-dialog-body"><p>تغییرها فقط در این مرورگر اعمال می‌شوند؛ فایل اصلی دست‌نخورده می‌ماند.</p>
 <div class="flow-file-switch" aria-label="انتخاب شیت منبع"><button type="button" id="edit-bank" aria-pressed="true">صورت‌حساب بانک</button><button type="button" id="edit-book" aria-pressed="false">دفتر حسابداری</button></div>
 <div id="advanced-columns" class="flow-file-panels"><section id="bank-map" aria-label="صورت‌حساب بانک"></section><section id="book-map" aria-label="دفتر حسابداری" hidden></section></div></div>
-<footer class="flow-dialog-footer"><button id="edit-recheck" type="button" class="flow-primary">بازبینی و اجرای دوباره</button></footer></dialog>
+<footer class="flow-dialog-footer"><button id="edit-recheck" type="button" class="flow-primary">اعمال تغییرات و به‌روزرسانی نتیجه</button></footer></dialog>
 <dialog class="flow-dialog flow-wide" id="report-tools" aria-labelledby="report-tools-title">
-<header class="flow-dialog-head"><div><p>میز حساب · نتیجه</p><h2 id="report-tools-title">ابزارهای گزارش</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن ابزارهای گزارش">×</button></form></header>
+<header class="flow-dialog-head"><div><p>میز حساب · نتیجه</p><h2 id="report-tools-title">اطلاعات پردازش</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن اطلاعات پردازش">×</button></form></header>
 <div class="flow-dialog-body" id="report-tools-body"></div></dialog>
 <dialog class="flow-dialog" id="reconciliation-help" aria-labelledby="help-title">
 <header class="flow-dialog-head"><div><p>میز حساب · راهنما</p><h2 id="help-title">راهنمای مغایرت‌گیری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن راهنما">×</button></form></header>
@@ -200,7 +208,7 @@
   <details><summary>حساب کاربری چه چیزی ذخیره می‌کند؟</summary><p>پس از ورود، خلاصهٔ گزارش عملیات در حساب ذخیره می‌شود. متن ردیف‌ها و نام فایل‌ها در این خلاصه نیست.</p></details>
 </section>
 </main>
-<footer><div class="container foot"><a class="brand" href="#main-content"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="#workspace">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/" target="_blank" rel="noopener">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
+<footer><div class="container foot"><a class="brand" href="#main-content"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="#upload">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/" target="_blank" rel="noopener">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
   <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>✓ بارگذاری فایل‌ها</span><strong aria-current="step">۲ تنظیم ستون‌ها</strong><span>۳ نتیجه</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
   <div class="map-heading"><p class="map-eyebrow">✦ پیشنهاد خودکار</p><h2 id="map-title" tabindex="-1">ستون‌های پیشنهادی</h2><p id="map-subtitle"></p></div>
   <div id="map-body"></div><p id="map-error" role="alert"></p>
@@ -208,4 +216,4 @@
 </dialog>
 <dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><button id="guest-account-open" type="button" class="flow-link">حساب کاربری و گزارش‌ها</button></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
 <dialog aria-labelledby="settings-title" id="settings"><form method="dialog"><button aria-label="بستن" class="ghost close">×</button></form><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></dialog>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=live1" type="module"></script><script type="module" src="./service-account-v11.mjs"></script><script type="module" src="./reconciliation-account.mjs?v=account4"></script></body></html>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=nav1" type="module"></script><script type="module" src="./service-account-v11.mjs?v=nav1"></script><script type="module" src="./reconciliation-account.mjs?v=account4"></script></body></html>

@@ -8,6 +8,7 @@ if (account) {
         const stats=document.createElement('a');
         stats.href='./service-usage.html';
         stats.className='ghost';
+        stats.target='_blank';stats.rel='noopener';
         stats.textContent='آمار سرویس‌ها';
         account.after(stats);
       }

@@ -46,11 +46,37 @@ const explanations={
   reference:'شناسهٔ پیگیری و مبلغ یکسان',date:'مبلغ و تاریخ یکسان',manual:'تأیید دستی',
   bank:'فقط بانک',book:'فقط دفتر',review:'نیازمند بررسی'
 };
+let view='upload', staleResult=false;
+function paintNav() {
+  const nav=$('flow-nav');if(!nav)return;
+  const ready=['bank','book'].every(k=>files[k]?.config);
+  $('crumb-current').textContent=view==='result'?'نتیجهٔ مغایرت‌گیری':'بارگذاری فایل‌ها';
+  for(const step of nav.querySelectorAll('[data-step]')){
+    const name=step.dataset.step;
+    step.disabled=name==='columns'?!ready:name==='result'?!result:false;
+    if(name===view)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
+    step.classList.toggle('is-done',name==='upload'?ready&&view!=='upload':name==='columns'?!!result:false);
+  }
+}
+function setView(next,push=true) {
+  if(next==='result'&&!result)next='upload';
+  const changed=next!==view;view=next;
+  $('upload-view').hidden=next!=='upload';$('results').hidden=next!=='result';
+  const assistant=$('result-assistant');if(assistant)assistant.hidden=next!=='result';
+  paintNav();
+  const hash='#'+next;
+  if(changed&&location.hash!==hash){
+    if(push)history.pushState({view:next},'',hash);
+    else if(/^#(upload|result)$/.test(location.hash))history.replaceState({view:next},'',hash);
+  }
+}
 function invalidate() {
+  if($('file-review')?.open&&result){staleResult=true;return;}
   current=null; result=null; manual.clear();
-  $('results').hidden=true;$('upload-view').hidden=false;$('match-status').textContent='';
+  $('match-status').textContent='';
   $('answer').hidden=true;
-  const assistant=$('result-assistant');if(assistant){assistant.hidden=true;assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';}
+  const assistant=$('result-assistant');if(assistant){assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';}
+  setView('upload',false);
 }
 function stored(key,fallback) {
   try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
@@ -88,7 +114,8 @@ function openMatchOptions(){
   settingsSnapshot={window:$('date-window').value,remember:$('remember').checked};
   $('match-options').returnValue='';$('match-options').showModal();
 }
-function openUploads(){invalidate();$('run').focus({preventScroll:true});$('upload-view').scrollIntoView({block:'start'});}
+function openUploads(){setView('upload');$('upload-view').scrollIntoView({block:'start'});$('run').focus({preventScroll:true});}
+function openResults(){setView('result');$('results').focus();}
 function formatColumn(index){
   let n=index+1,s='';
   while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}
@@ -326,6 +353,7 @@ function start(moveFocus=true) {
     book:normalize(files.book.rows,files.book.config,files.book.book.epoch1904),window:+$('date-window').value};
   manual.clear();tab='differences';page=0;calculate();
   if (moveFocus) $('results').focus();
+  return true;
 }
 function metric(title,value) {
   const item=make('div',undefined,'metric');
@@ -351,7 +379,7 @@ function manualSelect(a) {
 }
 let reportSelection=null;
 function draw() {
-  const root=$('results');$('upload-view').hidden=true;root.hidden=false;$('result-assistant').hidden=false;
+  const root=$('results');setView('result');
   reportSelection=null;
   const comparison=comparisonRows(result,current);
   const header=make('div',undefined,'result-top');
@@ -364,7 +392,9 @@ function draw() {
   const title=make('div',undefined,'report-heading');
   title.append(make('span','میز حساب','report-kicker'),make('h2','نتیجهٔ مغایرت‌گیری'));
   const headerActions=make('div',undefined,'flow-header-actions');
-  headerActions.append(button('تغییر فایل‌ها',openUploads,'result-button'),download);
+  headerActions.append(button('تغییر فایل‌ها',openUploads,'result-button'),
+    button('اصلاح ستون‌ها',()=>showColumnEditor(),'result-button'),
+    button('تنظیمات تطبیق',openMatchOptions,'result-button'),download);
   header.append(title,headerActions);
   if (manual.size) header.append(button('پاک کردن تأییدهای دستی',()=>{manual.clear();calculate();root.focus();}));
   const metrics=make('div',undefined,'metrics');
@@ -378,11 +408,15 @@ function draw() {
   metrics.append(gapMetric,metric('نیازمند بررسی',reviews),metric('تطبیق‌شده',result.matched.length));
   if(errors) metrics.append(metric('خطای داده',errors));
   const filters=make('div',undefined,'filters');
-  const labels={differences:'اختلاف‌ها',all:'همهٔ ردیف‌ها',matched:'تطبیق‌ها',review:'بررسی دستی',bank:'ردیف‌های باز بانک',book:'ردیف‌های باز دفتر',errors:'خطاهای خواندن'};
-  const extraFilters=make('div',undefined,'flow-filter-grid');
+  filters.setAttribute('role','group');filters.setAttribute('aria-label','نمای نتیجه');
+  const labels={differences:'اختلاف‌ها',all:'همهٔ ردیف‌ها',matched:'تطبیق‌ها',review:'بررسی دستی',bank:'باز در بانک',book:'باز در دفتر',errors:'خطاهای خواندن'};
+  const counts={differences:comparison.differences.length,all:comparison.all.length,matched:result.matched.length,
+    review:result.left.filter(r=>result.candidates.has(r.i)).length,bank:result.left.length,book:result.right.length,errors};
   Object.entries(labels).forEach(([k,title])=>{
-    const toggle=button(title,()=>{if($('report-tools').open)$('report-tools').close();tab=k;page=0;draw();(root.querySelector('.filters [aria-pressed="true"]')||$('report-tools-open'))?.focus();});
-    toggle.setAttribute('aria-pressed',String(k===tab));(k==='differences'||k==='all'?filters:extraFilters).append(toggle);
+    if(k==='errors'&&!errors&&tab!=='errors')return;
+    const toggle=button(undefined,()=>{tab=k;page=0;draw();root.querySelector('.filters [aria-pressed="true"]')?.focus();});
+    toggle.append(make('span',title),make('span',number.format(counts[k]),'filter-count'));
+    toggle.setAttribute('aria-pressed',String(k===tab));filters.append(toggle);
   });
   const amountText=r=>typeof r?.amount==='bigint'?number.format(r.amount):'—';
   const sourceRow=r=>Number.isFinite(r?.row)?number.format(r.row):'—';
@@ -514,10 +548,10 @@ function draw() {
   assistantAction.setAttribute('aria-controls','result-assistant');
   assistantAction.setAttribute('aria-expanded',String($('result-assistant').open));
   const controls=make('div',undefined,'result-control-row');
-  controls.append(filters,button('اصلاح ستون‌ها',()=>showColumnEditor(),'result-button result-edit-columns'));
+  controls.append(filters);
   const actions=make('div',undefined,'result-actions');
   const fileEdit=button('ویرایش جدول',openFileEditor,'result-button');
-  const reportTools=button('ابزارهای گزارش',()=>$('report-tools').showModal(),'result-button');reportTools.id='report-tools-open';
+  const reportTools=button('اطلاعات پردازش',()=>$('report-tools').showModal(),'result-button');reportTools.id='report-tools-open';
   const saveStatus=make('p',undefined,'result-selection');saveStatus.setAttribute('role','status');
   const saveSummary=button('ذخیرهٔ خلاصه در حساب',()=>{
     if(!bankAudit)return;
@@ -551,9 +585,7 @@ function draw() {
     root.append(pagination);
   }
   const trace=make('section',undefined,'flow-report-audit');trace.append(make('h3','اطلاعات پردازش'));
-  const filtersTitle=make('h3','فیلترهای گزارش');
-  const reviseSettings=button('تنظیمات تطبیق',()=>{$('report-tools').close();openMatchOptions();},'flow-secondary');
-  $('report-tools-body').replaceChildren(filtersTitle,extraFilters,reviseSettings,trace);showAudit(bankAudit,trace,true);
+  $('report-tools-body').replaceChildren(trace);showAudit(bankAudit,trace,true);
 }
 async function exportReport() {
   const txHeader=['ردیف','تاریخ شمسی','تاریخ میلادی','مبلغ (ریال)','پیگیری','شرح'];
@@ -601,8 +633,9 @@ if (bankTool) {
     const readFile=async chosen=>{
       await load(key,chosen);
       if (files[key]?.name!==chosen?.name) return;
+      paintNav();
       if (!files.bank?.config || !files.book?.config) return;
-          if ([files.bank,files.book].every(entry=>required(entry.config))) {
+      if ([files.bank,files.book].every(entry=>required(entry.config))) {
         $('match-status').textContent='فایل‌ها آماده‌اند. برای شروع «بررسی و نمایش مغایرت‌ها» را بزنید.';
       } else {
         $('match-status').textContent='یکی از ستون‌های لازم مشخص نیست. در «تنظیم دستی ستون‌ها» آن را انتخاب کنید.';
@@ -626,10 +659,25 @@ if (bankTool) {
   });
   $('options-apply').addEventListener('click',()=>{
     const recalc=!!result;$('match-options').close('apply');
-    if(recalc){invalidate();start();}
+    if(recalc&&!start())invalidate();
   });
   for(const key of mappingKeys)$('edit-'+key).addEventListener('click',()=>setEditorSide(key));
-  $('edit-recheck').addEventListener('click',()=>{$('file-review').close();showColumnEditor();});
+  $('edit-recheck').addEventListener('click',()=>$('file-review').close());
+  $('file-review').addEventListener('close',()=>{
+    if(!staleResult)return;
+    staleResult=false;
+    if(!start(false)){result=null;setView('upload');}
+    else $('results').focus();
+  });
+  document.querySelectorAll('#flow-nav [data-step]').forEach(step=>step.addEventListener('click',()=>{
+    ({upload:openUploads,columns:()=>showColumnEditor(),result:openResults})[step.dataset.step]();
+  }));
+  addEventListener('popstate',()=>{
+    if(location.hash==='#result')setView('result',false);
+    else if(['','#upload','#workspace'].includes(location.hash)){setView('upload',false);if(location.hash==='#upload')$('upload-view').scrollIntoView({block:'start'});}
+  });
+  if(location.hash==='#result')history.replaceState(null,'','#upload');
+  paintNav();
   $('match-form').addEventListener('submit',event=>{event.preventDefault();showColumnEditor();});
   $('map-open').addEventListener('click',()=>showColumnEditor());
   $('map-mode').addEventListener('click',()=>{columnDraft.advanced=!columnDraft.advanced;paintMapping();});
@@ -659,7 +707,7 @@ if (bankTool) {
       await Promise.all([load('bank',new File([bank],'نمونهٔ بانک.csv')),load('book',new File([book],'نمونهٔ دفتر.csv'))]);
       for(const key of ['bank','book']) initColumns(files[key],key,1,false);
       for(const key of ['bank','book']) mapping(key,files[key]);
-      exampleOnly=true;$('date-window').value='3';showColumnEditor();
+      exampleOnly=true;$('date-window').value='3';paintNav();showColumnEditor();
     } finally { sampleLoading=false;demo.disabled=false; }
   });
 } else {

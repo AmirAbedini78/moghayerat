@@ -12,7 +12,7 @@ repo="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 [[ "$(cd -- "$doc" && pwd -P)" == "$doc" ]]
 [[ -d "$private" && ! -L "$private" && -f "$private/config.php" && -f "$private/storage.php" && -f "$private/master.key" ]]
 [[ "$(cd -- "$private" && pwd -P)" == "$private" ]]
-public_files=(reconciliation-account.css reconciliation-account.mjs reconciliation-comparison.mjs reconciliation-design.css reconciliation-flow.css reconciliation-guide.mjs reconciliation-result.css reconciliation-review.css sheet-editor.mjs v6-workspace/account.mjs bank-v11.mjs index.html robots.txt sitemap.xml account.html account.php api.php)
+public_files=(reconciliation-account.css reconciliation-account.mjs reconciliation-comparison.mjs reconciliation-design.css reconciliation-flow.css reconciliation-guide.mjs reconciliation-result.css reconciliation-review.css sheet-editor.mjs v6-workspace/account.mjs bank-v11.mjs service-account-v11.mjs page-nav.css service-usage.html index.html robots.txt sitemap.xml account.html account.php api.php)
 private_files=(storage.php transport.php vendor.php knowledge.php vless_transport.py proxy_engine.py)
 for f in "${public_files[@]}"; do
   test -s "$repo/public/$f"

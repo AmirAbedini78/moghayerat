@@ -1,0 +1,7 @@
+.page-breadcrumb{margin:1rem 0 .6rem;font-size:.86rem}
+.page-breadcrumb ol{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;margin:0;padding:0;list-style:none}
+.page-breadcrumb li{display:flex;align-items:center;gap:.25rem;color:#4a6577}
+.page-breadcrumb li+li::before{content:"‹";color:#8aa5b5;padding-inline:.2rem}
+.page-breadcrumb a{color:#006962;font-weight:700;text-decoration:none}
+.page-breadcrumb a:hover{text-decoration:underline}
+.page-breadcrumb [aria-current]{color:#102b40;font-weight:700}
