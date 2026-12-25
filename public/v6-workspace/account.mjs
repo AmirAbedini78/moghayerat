@@ -8,6 +8,7 @@ const adminForm=$('provider-settings');
 const api=(action,data)=>json('./account.php?action='+action,data);
 let session,next,settings;
 let serviceEnabled=false;
+const fa=new Intl.NumberFormat('fa-IR');
 async function history(before) {
   const data=await api('history'+(before?'&before='+before:''));
   const root=$('history');
@@ -47,7 +48,8 @@ function showProvider() {
   adminForm.elements.key.value='';discovered=[];renderModels(current.models,current.models);
   $('provider-state').textContent=current.configured?'کلید ذخیره شده است. برای تغییر مدل‌ها «بررسی کلید» را بزنید.':'کلید را وارد و بررسی کنید.';
 }
-const statuses={forbidden:'کلید نامعتبر است یا دسترسی از این سرور مجاز نیست.',rate:'سهمیه یا محدودیت تعداد درخواست سرویس اجازه نمی‌دهد.',unavailable:'اتصال به سرویس برقرار نشد؛ مسیر اتصال را بررسی کنید.',runtime:'امکانات اتصال سرور آماده نیست.',incomplete:'پاسخ معتبر یا مدل سازگار دریافت نشد.',rejected:'سرویس درخواست این مدل را نپذیرفت.',unconfigured:'کلید یا مسیر اتصال تنظیم نشده است.'};
+const statuses={forbidden:'کلید نامعتبر است یا دسترسی از این سرور مجاز نیست. مسیر رله یا کانفیگ شخصی را امتحان کنید.',rate:'سهمیه یا محدودیت تعداد درخواست سرویس اجازه نمی‌دهد.',unavailable:'اتصال به سرویس برقرار نشد؛ مسیر اتصال را بررسی کنید.',runtime:'امکانات اتصال سرور آماده نیست.',incomplete:'پاسخ معتبر یا مدل سازگار دریافت نشد.',rejected:'سرویس درخواست این مدل را نپذیرفت.',unconfigured:'کلید یا مسیر اتصال تنظیم نشده است.'};
+const transportMessages={python_runtime_unavailable:'اجرای پایتون روی میزبان آماده نیست.',python_process_unavailable:'اجرای فرایند روی میزبان ممکن نیست.',relay_unavailable:'رلهٔ خروجی تنظیم نشده است.',relay_unreachable:'رلهٔ خروجی پاسخ نداد.',relay_forbidden:'رمز رله پذیرفته نشد.',target_not_allowed:'مقصد این اتصال مجاز نیست.'};
 async function providerAction(action,button) {
   const provider=adminForm.elements.provider.value;
   const key=adminForm.elements.key.value.trim(), route=adminForm.elements.route.value;
@@ -55,7 +57,7 @@ async function providerAction(action,button) {
   state.textContent=action==='discover'?'در حال بررسی کلید و دریافت مدل‌ها…':'در حال تست تولید پاسخ با مدل انتخابی…';
   try {
     const answer=await api(action,{csrf:session.csrf,provider,key,route,model:adminForm.elements.test_model.value});
-    if (answer.status!=='ok') throw new Error((statuses[answer.status]||'سرویس پاسخ قابل استفاده نداد.')+(answer.transport_error?' · '+answer.transport_error:'')+(answer.http_code?' · HTTP '+answer.http_code:''));
+    if (answer.status!=='ok') throw new Error((statuses[answer.status]||'سرویس پاسخ قابل استفاده نداد.')+(answer.transport_error?' · '+(transportMessages[answer.transport_error]||answer.transport_error):'')+(answer.http_code?' · HTTP '+answer.http_code:''));
     if (provider!==adminForm.elements.provider.value || key!==adminForm.elements.key.value.trim() || route!==adminForm.elements.route.value) return;
     if (action==='discover') {
       discovered=answer.models;
@@ -70,22 +72,40 @@ $('provider-discover').onclick=event=>providerAction('discover',event.currentTar
 $('provider-test').onclick=event=>providerAction('test-provider',event.currentTarget);
 adminForm.elements.key.oninput=()=>{discovered=[];renderModels([]);};
 adminForm.elements.route.onchange=()=>{discovered=[];renderModels([]);};
+function setAuthMode(register) {
+  $('auth-login-tab')?.setAttribute('aria-pressed',String(!register));
+  $('auth-register-tab')?.setAttribute('aria-pressed',String(register));
+  if($('auth-submit')) $('auth-submit').hidden=register;
+  if($('auth-register-submit')) $('auth-register-submit').hidden=!register;
+  if(auth?.elements.password) auth.elements.password.autocomplete=register?'new-password':'current-password';
+}
+$('auth-login-tab')&&($('auth-login-tab').onclick=()=>setAuthMode(false));
+$('auth-register-tab')&&($('auth-register-tab').onclick=()=>setAuthMode(true));
+function renderCredits() {
+  const credits=session?.user?.credits??0;
+  if($('account-credits')) $('account-credits').textContent='اعتبار: '+fa.format(credits);
+  if($('usage-credits')) $('usage-credits').textContent=fa.format(credits)+' توکن';
+}
 async function init() {
   session=await api('session');
   if(root.classList.contains('account-shell'))document.body.classList.toggle('signed-in',!!session.user);
   $('account-tools').hidden=!session.user;
   auth.hidden=!!session.user;
+  if($('account-auth')) $('account-auth').hidden=!!session.user;
   message.textContent=session.preview?'این حساب آزمایشی است. برای ورود یا ثبت‌نام فقط از ایمیل نمونه با پسوند @example.test و رمزی تازه استفاده کنید.':'';
-  if(session.preview) $('connection-form').hidden=true;
+  if(session.preview && $('connection-form')) $('connection-form').hidden=true;
   const intro=root.querySelector('.account-intro');if(intro)intro.hidden=!!session.user;
   const title=root.querySelector('.section-title');if(title)title.hidden=!!session.user;
   if (!session.user) return;
   $('identity').textContent=session.user.email;
+  renderCredits();
   $('admin-panel').hidden=!session.admin;
-  switchPanel(session.admin?'models':'history');
+  if($('users-panel')) $('users-panel').hidden=!session.admin;
+  switchPanel(session.admin?'models':'usage');
   if (session.admin) {
     {const info=await api('admin');settings=info.providers;serviceEnabled=info.enabled;renderService();}
     showProvider();
+    await loadUsers();
   }
   await history();
 }
@@ -123,10 +143,16 @@ adminForm.onsubmit=async event=>{
 
 const connectionForm=$('connection-form');
 const connectionStatus=$('connection-state');
+function runtimeText(runtime) {
+  if (!runtime) return 'وضعیت میزبان نامشخص است.';
+  if (runtime.relay && runtime.error) return 'پایتون میزبان آماده نیست؛ رلهٔ خروجی آماده است و می‌تواند جای کانفیگ شخصی را بگیرد.';
+  if (runtime.error) return (transportMessages[runtime.error]||'اجرای مسیر شخصی روی میزبان آماده نیست.')+' ('+runtime.error+')';
+  return 'پایتون و TLS آماده‌اند · موتور چندپروتکلی: '+(runtime.engine?'راه‌اندازی آزمایشی موفق':(runtime.engine_status||'آماده نیست'))+(runtime.relay?' · رلهٔ خروجی هم آماده است':'')+'؛ آزمون تولید پاسخ را اجرا کنید.';
+}
 async function connectionInfo() {
   const info=await api('connection');
   const configured=info.profile ? 'کانفیگ ذخیره شده · '+(info.profile.supported?(info.profile.protocol||'VLESS')+' · آمادهٔ آزمون':'نیازمند موتور پروتکل') : 'کانفیگی ذخیره نشده است.';
-  connectionStatus.textContent=configured+' · '+(info.runtime.error ? 'اجرای Python در میزبان آماده نیست ('+info.runtime.error+')' : 'Python و TLS آماده‌اند · موتور چندپروتکلی: '+(info.runtime.engine?'راه‌اندازی آزمایشی موفق':(info.runtime.engine_status||'آماده نیست'))+'؛ آزمون تولید پاسخ را اجرا کنید.');
+  connectionStatus.textContent=configured+' · '+runtimeText(info.runtime);
 }
 $('connection-runtime').onclick=()=>connectionInfo().catch(error=>{connectionStatus.textContent=error.message;});
 connectionForm.onsubmit=async event=>{
@@ -140,15 +166,52 @@ connectionForm.onsubmit=async event=>{
 };
 
 function switchPanel(name){
-  root.querySelectorAll('[data-view]').forEach(node=>node.hidden=node.dataset.view!==name||(node.id==='admin-panel'&&!session?.admin));
-  root.querySelectorAll('[data-panel]').forEach(button=>{button.hidden=button.dataset.panel==='models'&&!session?.admin;button.setAttribute('aria-pressed',String(button.dataset.panel===name));});
+  root.querySelectorAll('[data-view]').forEach(node=>node.hidden=node.dataset.view!==name||((node.id==='admin-panel'||node.id==='users-panel')&&!session?.admin));
+  root.querySelectorAll('[data-panel]').forEach(button=>{button.hidden=(button.dataset.panel==='models'||button.dataset.panel==='users')&&!session?.admin;button.setAttribute('aria-pressed',String(button.dataset.panel===name));});
 }
 root.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>switchPanel(button.dataset.panel));
 $('model-search').oninput=event=>{const q=event.target.value.toLowerCase();root.querySelectorAll('.model-option').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));};
 function renderService(){$('service-status').textContent=serviceEnabled?'● سرویس AI فعال است':'○ سرویس AI متوقف است';$('service-toggle').textContent=serviceEnabled?'توقف سرویس':'فعال‌کردن سرویس';}
 $('service-toggle').onclick=async()=>{try{const r=await api('service',{csrf:session.csrf,enabled:!serviceEnabled});serviceEnabled=r.enabled;renderService();}catch(error){report(error);}};
 
-function refresh(){if(!loading)loading=init().catch(report).finally(()=>{loading=null;});return loading;}
+async function loadUsers() {
+  const list=$('user-list'); if(!list) return;
+  const data=await api('users');
+  list.replaceChildren();
+  for (const user of data.users) {
+    const card=el('article',undefined,'account-user-card');
+    const meta=el('div');
+    meta.append(el('p',user.email),el('small',(user.admin?'مدیر · ':'')+(user.disabled?'غیرفعال':'فعال')+(user.created_at?' · '+user.created_at.slice(0,10):'')));
+    const credits=document.createElement('input'); credits.type='number'; credits.min='0'; credits.max='1000000'; credits.value=String(user.credits); credits.setAttribute('aria-label','اعتبار '+user.email);
+    const password=document.createElement('input'); password.type='password'; password.minLength=12; password.maxLength=72; password.placeholder='رمز تازه'; password.autocomplete='new-password'; password.setAttribute('aria-label','رمز تازه '+user.email);
+    const actions=el('div',undefined,'account-user-actions');
+    const save=el('button','ذخیره اعتبار','secondary'); save.type='button';
+    save.onclick=async()=>{try{await api('user-update',{csrf:session.csrf,id:user.id,credits:Number(credits.value)});$('user-admin-state').textContent='اعتبار '+user.email+' ذخیره شد.';await loadUsers();}catch(error){$('user-admin-state').textContent=error.message;}};
+    actions.append(save);
+    if(!user.admin){
+      const toggle=el('button',user.disabled?'فعال‌سازی':'غیرفعال','secondary'); toggle.type='button';
+      toggle.onclick=async()=>{try{await api('user-update',{csrf:session.csrf,id:user.id,disabled:!user.disabled});await loadUsers();}catch(error){$('user-admin-state').textContent=error.message;}};
+      const reset=el('button','تغییر رمز','secondary'); reset.type='button';
+      reset.onclick=async()=>{try{await api('user-update',{csrf:session.csrf,id:user.id,password:password.value});password.value='';$('user-admin-state').textContent='رمز به‌روز شد.';}catch(error){$('user-admin-state').textContent=error.message;}};
+      actions.append(toggle,reset);
+    }
+    card.append(meta,credits,password,actions);
+    list.append(card);
+  }
+  if(!data.users.length) list.append(el('p','هنوز کاربری ساخته نشده است.'));
+}
+if($('user-create')) $('user-create').onsubmit=async event=>{
+  event.preventDefault();
+  const fields=new FormData(event.currentTarget);
+  try{
+    await api('user-create',{csrf:session.csrf,email:fields.get('email'),password:fields.get('password'),credits:Number(fields.get('credits')||0)});
+    event.currentTarget.reset();
+    $('user-admin-state').textContent='کاربر ساخته شد.';
+    await loadUsers();
+  }catch(error){$('user-admin-state').textContent=error.message;}
+};
+
+function refresh(){if(!loading)loading=init().catch(error=>{auth.hidden=false;if($('account-auth'))$('account-auth').hidden=false;report(error);}).finally(()=>{loading=null;});return loading;}
 refresh();
 return {refresh,async trial(){if(loading)await loading;if(!session)throw Error('ارتباط با حساب آزمایشی برقرار نشد.');const response=await api('trial',{csrf:session.csrf});return response.remaining;},async save(record){if(loading)await loading;if(!session?.user)return false;await api('save',{csrf:session.csrf,record});history().catch(report);return true;}};
 }

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once (getenv('BCSRP_PRIVATE_DIR') ?: dirname(__DIR__).'/accounting-private').'/vendor.php';
+require_once (getenv('BCSRP_PRIVATE_DIR') ?: dirname(__DIR__).'/accounting-private').'/transport.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
@@ -78,6 +79,12 @@ if (!empty($config['database']) && is_readable($config['database']) && is_readab
         respond(['status'=>'unconfigured','message'=>'مخزن کلیدهای سرویس در دسترس نیست.'],503);
     }
 }
+foreach ($providers as &$providerSetting) {
+    if (!is_array($providerSetting)) continue;
+    $providerSetting['relay_url']=$config['relay_url']??'';
+    $providerSetting['relay_secret']=$config['relay_secret']??'';
+}
+unset($providerSetting);
 $routes = $config['routes'] ?? ['direct'=>['label'=>'اتصال مستقیم','proxy'=>null]];
 $enabled = ($config['enabled'] ?? false) === true;
 $action = $_GET['action'] ?? '';
@@ -88,6 +95,7 @@ if ($method === 'GET' && $action === 'config') {
     $visible = [];
     foreach ($routes as $id=>$route) $visible[] = ['id'=>$id,'label'=>$route['label']];
     $visible[]=['id'=>'personal','label'=>'کانفیگ شخصی حساب من'];
+    if (relayReady($config)) $visible[]=['id'=>'relay','label'=>'رلهٔ خروجی میزبان'];
     respond(['enabled'=>$enabled,'routes'=>$visible,'providers'=>[
         'groq'=>$enabled && providerReady($providers['groq'] ?? []),
         'gemini'=>$enabled && providerReady($providers['gemini'] ?? []),
@@ -107,7 +115,7 @@ $body = json_decode($raw,true,8);
 if (!is_array($body)) respond(['status'=>'rejected'],400);
 $route = $body['route'] ?? 'direct';
 $name = $body['provider'] ?? 'auto';
-if (!is_string($route) || (!isset($routes[$route]) && $route!=='personal') || !in_array($name,[...$known,'auto'],true)) {
+if (!is_string($route) || (!isset($routes[$route]) && !in_array($route,['personal','relay'],true)) || !in_array($name,[...$known,'auto'],true)) {
     respond(['status'=>'rejected'],400);
 }
 // A request can select an administrative route by identifier only.
@@ -130,6 +138,10 @@ if ($route==='personal') {
         if (!profileMetadata($uri)['supported']) respond(['status'=>'rejected','message'=>'این کانفیگ به موتور Xray نیاز دارد.'],400);
         $proxy=['uri'=>$uri,'config'=>$config];
     } catch (Throwable $error) {respond(['status'=>'unconfigured'],503);}
+}
+if ($route==='relay') {
+    if (!relayReady($config)) respond(['status'=>'unconfigured'],400);
+    $proxy=['relay'=>true,'config'=>$config];
 }
 if ($action === 'probe') {
     if ($name === 'auto') respond(['status'=>'rejected'],400);

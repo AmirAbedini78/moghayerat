@@ -17,7 +17,7 @@ import uuid
 from urllib.parse import urlsplit, parse_qs, unquote
 
 BINARY=Path(__file__).with_name('sing-box')
-HOSTS={'api.groq.com','generativelanguage.googleapis.com'}
+HOSTS={'api.groq.com','generativelanguage.googleapis.com','api.x.ai'}
 
 def b64(value):
     value=unquote(value)

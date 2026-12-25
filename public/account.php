@@ -3,6 +3,7 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
 ini_set('display_errors','0');
 
 function result(array $data, int $status=200): never {
@@ -11,6 +12,12 @@ function result(array $data, int $status=200): never {
     exit;
 }
 function fail(string $message,int $status=400): never { result(['message'=>$message],$status); }
+
+function attachRelay(array $setting, array $config): array {
+    $setting['relay_url']=$config['relay_url']??'';
+    $setting['relay_secret']=$config['relay_secret']??'';
+    return $setting;
+}
 
 $private = defined('BCSRP_PREVIEW_PRIVATE_DIR') ? BCSRP_PREVIEW_PRIVATE_DIR : (getenv('BCSRP_PRIVATE_DIR') ?: dirname(__DIR__).'/accounting-private');
 $action = $_GET['action'] ?? 'session';
@@ -42,7 +49,21 @@ try {
     $adminEmail = strtolower($config['admin_email'] ?? '');
     $isAdmin = $adminEmail !== '' && ($user['email'] ?? null) === $adminEmail &&
         hash_equals(hash('sha256',$config['admin_password_hash'] ?? ''),$_SESSION['admin_token'] ?? '');
-    if ($preview && !in_array($action, ['session','connection','history','register','login','logout','save','trial'],true)) fail('این قابلیت در پیش‌نمایش غیرفعال است.',403);
+    if ($user) {
+        $record = accountRecord($db, (int)$user['id']);
+        if (!$record || $record['disabled']) {
+            $_SESSION=[];
+            session_regenerate_id(true);
+            $user=null;
+            $isAdmin=false;
+            $csrf=$_SESSION['csrf']=bin2hex(random_bytes(32));
+        } else {
+            $user=['id'=>$record['id'],'email'=>$record['email'],'credits'=>$record['credits']];
+            $_SESSION['user']=['id'=>$record['id'],'email'=>$record['email']];
+        }
+    }
+    $previewActions = ['session','connection','history','register','login','logout','save','trial'];
+    if ($preview && !in_array($action, $previewActions, true)) fail('این قابلیت در پیش‌نمایش غیرفعال است.',403);
     if (!$preview) {require $private.'/transport.php';require_once $private.'/vendor.php';}
     function providerReady(array $setting): bool {return !empty($setting['key']) && !empty($setting['models']);}
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
@@ -54,7 +75,7 @@ try {
         $stmt->execute([$user['id']]);
         $metadata=$stmt->fetch(PDO::FETCH_ASSOC);
         result(['profile'=>$uri ? array_merge($metadata,profileMetadata($uri)) : null,
-            'runtime'=>pythonTransport(['capabilities'=>true],$config)]);
+            'runtime'=>hostRuntime($config)]);
     }
     if ($method==='GET' && $action==='session') {
         result(['user'=>$user,'admin'=>$isAdmin,'csrf'=>$csrf,'preview'=>$preview,'guest_remaining'=>$preview&&!$user?max(0,2-(int)($_SESSION['trial_runs']??0)):null]);
@@ -80,7 +101,17 @@ try {
             $visible[$provider]=['configured'=>isset($stored[$provider]) || !empty($fallback['key']),
                 'models'=>isset($stored[$provider]) ? json_decode($stored[$provider],true) : ($fallback['models']??[])];
         }
-        result(['providers'=>$visible,'enabled'=>($db->query("SELECT value FROM service_settings WHERE name='enabled'")->fetchColumn() ?: (!empty($config['enabled'])?'1':'0'))==='1']);
+        result(['providers'=>$visible,'enabled'=>($db->query("SELECT value FROM service_settings WHERE name='enabled'")->fetchColumn() ?: (!empty($config['enabled'])?'1':'0'))==='1',
+            'relay'=>relayReady($config),'python'=>empty(hostRuntime($config)['error'])]);
+    }
+    if ($method==='GET' && $action==='users') {
+        if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
+        $rows=$db->query('SELECT id,email,credits,disabled,created_at FROM users ORDER BY id DESC LIMIT 300')->fetchAll(PDO::FETCH_ASSOC);
+        result(['users'=>array_map(static fn($row)=>[
+            'id'=>(int)$row['id'],'email'=>$row['email'],'credits'=>(int)$row['credits'],
+            'disabled'=>(int)$row['disabled']===1,'created_at'=>$row['created_at'],
+            'admin'=>strtolower($row['email'])===$adminEmail,
+        ],$rows)]);
     }
     if ($method!=='POST') fail('درخواست نامعتبر است.',405);
     if (!in_array($_SERVER['HTTP_ORIGIN']??'', $config['allowed_origins']??[],true)) fail('مبدأ درخواست مجاز نیست.',403);
@@ -117,19 +148,20 @@ try {
         $admin=$email===$adminEmail;
         if ($action==='register') {
             if ($admin) fail('ساخت حساب با این ایمیل ممکن نیست.',409);
-            $stmt=$db->prepare('INSERT OR IGNORE INTO users(email,password_hash) VALUES (?,?)');
-            $stmt->execute([$email,password_hash($password,PASSWORD_DEFAULT)]);
+            $stmt=$db->prepare('INSERT OR IGNORE INTO users(email,password_hash,created_at) VALUES (?,?,?)');
+            $stmt->execute([$email,password_hash($password,PASSWORD_DEFAULT),gmdate('c')]);
             if ($stmt->rowCount()!==1) fail('ساخت حساب با این ایمیل ممکن نیست.',409);
         }
         if ($admin) {
             $configured=$config['admin_password_hash']??'';
             if (!password_verify($password,$configured)) fail('ایمیل یا رمز عبور اشتباه است.',401);
-            $db->prepare('INSERT OR IGNORE INTO users(email,password_hash) VALUES (?,?)')->execute([$email,'']);
+            $db->prepare('INSERT OR IGNORE INTO users(email,password_hash,created_at) VALUES (?,?,?)')->execute([$email,'',gmdate('c')]);
         }
-        $stmt=$db->prepare('SELECT id,email,password_hash FROM users WHERE email=?');
+        $stmt=$db->prepare('SELECT id,email,password_hash,disabled FROM users WHERE email=?');
         $stmt->execute([$email]);
         $row=$stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row || (!$admin && !password_verify($password,$row['password_hash']))) fail('ایمیل یا رمز عبور اشتباه است.',401);
+        if ((int)$row['disabled']===1) fail('این حساب توسط مدیر غیرفعال شده است.',403);
         session_regenerate_id(true);
         $_SESSION=['seen'=>time(),'csrf'=>bin2hex(random_bytes(32)),
             'user'=>['id'=>(int)$row['id'],'email'=>$row['email']]];
@@ -202,13 +234,16 @@ try {
         $setting=$stored[$provider]??($config['providers'][$provider]??[]);
         if ($key!=='') $setting['key']=$key;
         if (empty($setting['key'])) fail('ابتدا کلید API را وارد کنید.');
+        $setting=attachRelay($setting,$config);
         $route=$body['route']??'direct';
         $proxy=null;
-        if ($provider==='xai' && $route!=='direct') fail('برای Grok مسیر مستقیم از سرور را انتخاب کنید.');
         if ($route==='personal') {
             $uri=profileSecret($db,(int)$user['id']);
             if (!$uri || !profileMetadata($uri)['supported']) fail('ابتدا کانفیگ شخصی پشتیبانی‌شده ذخیره کنید.');
             $proxy=['uri'=>$uri,'config'=>$config];
+        } elseif ($route==='relay') {
+            if (!relayReady($config)) fail('رلهٔ خروجی روی میزبان تنظیم نشده است.');
+            $proxy=['relay'=>true,'config'=>$config];
         } elseif ($route!=='direct') fail('مسیر اتصال معتبر نیست.');
         $requestHour=intdiv(time(),3600);
         $requestCount=($_SESSION['provider_request_hour']??0)===$requestHour ? ($_SESSION['provider_request_count']??0) : 0;
@@ -269,6 +304,50 @@ try {
         $stmt->execute([$provider,base64_encode($nonce),base64_encode($encrypted),json_encode(array_values(array_unique($models)),JSON_THROW_ON_ERROR)]);
         $db->prepare('INSERT INTO service_settings VALUES(?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value')->execute(['enabled','1']);
         result(['ok'=>true,'enabled'=>true]);
+    }
+    if ($action==='user-create') {
+        if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
+        $email=$body['email']??null;
+        $password=$body['password']??null;
+        $credits=filter_var($body['credits']??0,FILTER_VALIDATE_INT);
+        if (!is_string($email) || strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL) ||
+            !is_string($password) || strlen($password)<12 || strlen($password)>72 || str_contains($password,"\0") ||
+            $credits===false || $credits<0 || $credits>1000000) {
+            fail('ایمیل، رمز ۱۲ تا ۷۲ بایتی و اعتبار معتبر وارد کنید.');
+        }
+        $email=strtolower(trim($email));
+        if ($email===$adminEmail) fail('ساخت حساب با ایمیل مدیر ممکن نیست.',409);
+        $stmt=$db->prepare('INSERT OR IGNORE INTO users(email,password_hash,credits,created_at) VALUES (?,?,?,?)');
+        $stmt->execute([$email,password_hash($password,PASSWORD_DEFAULT),$credits,gmdate('c')]);
+        if ($stmt->rowCount()!==1) fail('ساخت حساب با این ایمیل ممکن نیست.',409);
+        $id=(int)$db->lastInsertId();
+        if ($credits>0) setUserCredits($db,$id,$credits,'admin-create');
+        result(['ok'=>true,'user'=>accountRecord($db,$id)]);
+    }
+    if ($action==='user-update') {
+        if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
+        $id=filter_var($body['id']??null,FILTER_VALIDATE_INT);
+        if (!$id) fail('کاربر معتبر نیست.');
+        $target=accountRecord($db,$id);
+        if (!$target) fail('کاربر پیدا نشد.',404);
+        $adminTarget=strtolower($target['email'])===$adminEmail;
+        if (array_key_exists('credits',$body)) {
+            $credits=filter_var($body['credits'],FILTER_VALIDATE_INT);
+            if ($credits===false || $credits<0 || $credits>1000000) fail('اعتبار معتبر نیست.');
+            setUserCredits($db,$id,$credits,'admin-adjust');
+        }
+        if (array_key_exists('disabled',$body)) {
+            if ($adminTarget) fail('حساب مدیر را نمی‌توان غیرفعال کرد.');
+            $disabled=($body['disabled']??false)===true;
+            $db->prepare('UPDATE users SET disabled=? WHERE id=?')->execute([$disabled?1:0,$id]);
+        }
+        if (!empty($body['password'])) {
+            if ($adminTarget) fail('رمز مدیر از تنظیمات میزبان عوض می‌شود.');
+            $password=$body['password'];
+            if (!is_string($password)||strlen($password)<12||strlen($password)>72||str_contains($password,"\0")) fail('رمز ۱۲ تا ۷۲ بایتی وارد کنید.');
+            $db->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($password,PASSWORD_DEFAULT),$id]);
+        }
+        result(['ok'=>true,'user'=>accountRecord($db,$id)]);
     }
     fail('مسیر پیدا نشد.',404);
 } catch (Throwable $error) {

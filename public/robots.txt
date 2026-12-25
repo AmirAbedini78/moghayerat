@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /api.php
+Disallow: /account.php
+Disallow: /account.html
+Disallow: /service-usage.php
+Disallow: /service-usage.html
+Disallow: /visit-info.php
 Sitemap: https://moghayerat.bcsrp.ir/sitemap.xml

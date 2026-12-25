@@ -3,68 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
 <title>حساب کاربری | میز حساب BCSRP</title>
-<link rel="stylesheet" href="./v6-workspace/site.css">
+<link rel="canonical" href="https://moghayerat.bcsrp.ir/account.html">
+<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./reconciliation-account.css?v=account3">
 </head>
-<body class="account-page">
+<body class="account-page bank-page">
 <header class="top">
   <div class="container bar">
     <a class="brand" href="./"><span class="mark" aria-hidden="true">B</span> میز حساب</a>
     <nav aria-label="ابزارها"><a href="https://excel-formula.bcsrp.ir/">فرمول‌ساز اکسل</a><a href="https://moghayerat.bcsrp.ir/">مغایرت‌گیری بانکی</a></nav>
   </div>
 </header>
-<main class="container account-shell">
-<div class="account-intro"><span class="eyebrow">WORKSPACE / میز حساب</span><h1>یک فضای منظم برای<br><em>فایل‌ها و هوش مصنوعی شما</em></h1><p>حساب شما، گزارش‌های شما و اتصال‌هایی که کنترلشان می‌کنید؛ در یک پنل.</p><div class="intro-pills"><span>◈ گزارش عملیات</span><span>✦ اتصال هوشمند</span><span>▦ خروجی اکسل</span></div></div>
-  <div class="section-title"><span class="eyebrow">حساب کاربری</span><h2>خوش آمدید</h2><p>برای ادامه وارد شوید یا حساب جدید بسازید.</p></div>
-  <p id="account-message" role="status">در حال بررسی نشست…</p>
-  <form id="authentication" class="card main-card auth-card" hidden>
-    <label>آدرس ایمیل<input name="email" type="email" required autocomplete="email" maxlength="254" dir="ltr"></label>
-    <label>رمز عبور<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="current-password" dir="ltr"></label>
-    <div class="audit-actions">
-      <button class="primary" name="action" value="login">ورود</button>
-      <button class="secondary" name="action" value="register">ایجاد حساب جدید</button>
+<main class="container account-shell account-surface">
+  <div class="account-intro"><p class="account-kicker">میز حساب</p><h1>حساب کاربری</h1><p>ورود، گزارش‌ها، اعتبار و مسیر اتصال در همین صفحه.</p></div>
+  <p id="account-message" class="account-status" role="status">در حال بررسی نشست…</p>
+  <div id="account-auth" class="account-auth">
+    <div class="account-auth-copy">
+      <p class="account-kicker">ورود امن</p>
+      <h2>گزارش‌ها و اتصال، در یک میز</h2>
+      <p>تطبیق فایل‌ها در مرورگر می‌ماند. حساب فقط خلاصهٔ عملیات و مسیر اتصال را نگه می‌دارد.</p>
     </div>
-  </form>
+    <form id="authentication" class="account-auth-form" hidden>
+      <div class="account-auth-tabs">
+        <button type="button" id="auth-login-tab" aria-pressed="true">ورود</button>
+        <button type="button" id="auth-register-tab" aria-pressed="false">ساخت حساب</button>
+      </div>
+      <label>ایمیل<input name="email" type="email" required autocomplete="email" maxlength="254" dir="ltr"></label>
+      <label>رمز عبور<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="current-password" dir="ltr"></label>
+      <p class="account-hint">رمز باید بین ۱۲ تا ۷۲ نویسه باشد.</p>
+      <div class="account-auth-actions">
+        <button class="primary" id="auth-submit" name="action" value="login">ورود به حساب</button>
+        <button class="secondary" id="auth-register-submit" name="action" value="register" hidden>ایجاد حساب جدید</button>
+      </div>
+    </form>
+  </div>
   <section id="account-tools" hidden>
-<nav class="panel-tabs" aria-label="بخش‌های پنل"><button type="button" data-panel="models" aria-pressed="true">✦ مدل‌ها و کلیدها</button><button type="button" data-panel="connection" aria-pressed="false">◎ مسیر اتصال</button><button type="button" data-panel="history" aria-pressed="false">▤ گزارش‌های من</button></nav><section class="card main-card" id="connection-panel" data-view="connection" hidden>
-<div class="panel-heading"><span class="step-number">◎</span><div><h2>مسیر اتصال شخصی</h2><p>این مسیر بین سرور سایت و ارائه‌دهندهٔ مدل استفاده می‌شود.</p></div></div>
-<p>VLESS، VMess و Shadowsocks با موتور سازگار سرور پردازش می‌شوند؛ آماده‌بودن موتور را پیش از تست بررسی کنید. MTProto تلگرام برای اتصال عمومی وب مناسب نیست.</p>
-<form id="connection-form">
-<label>نام اتصال<input name="label" maxlength="60" required value="اتصال شخصی"></label>
-<label>لینک اتصال<textarea name="uri" maxlength="4096" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="vless://… یا vmess://… یا ss://…"></textarea></label>
-<button class="primary">ذخیره کانفیگ</button>
-</form>
-<button type="button" class="secondary" id="connection-runtime">بررسی قابلیت اجرای میزبان</button>
-<p id="connection-state" role="status"></p>
-<p>پس از ذخیره، از پنجره وضعیت اتصال، مسیر «کانفیگ شخصی حساب من» و آزمون تولید پاسخ را انتخاب کنید.</p>
-</section>
-    <div class="studio-top"><p id="identity" dir="ltr"></p><button id="logout" type="button" class="secondary">خروج</button></div>
-    <section id="admin-panel" data-view="models" class="card main-card" hidden>
-      <div class="panel-heading"><span class="step-number">✦</span><div><h2>مرکز اتصال مدل‌ها</h2><p>سه مرحله تا اتصال: بررسی کلید، انتخاب مدل، تست و ذخیره.</p></div></div>
-<ol class="setup-steps"><li>۱ <span>بررسی کلید</span></li><li>۲ <span>انتخاب مدل‌ها</span></li><li>۳ <span>تست و اتصال</span></li></ol>
-<div class="service-bar"><span id="service-status">در حال بررسی سرویس</span><button type="button" id="service-toggle" class="ghost">تغییر وضعیت سرویس</button></div>
-      <p>در صورت ذخیره، کلید جدید جایگزین کلید قبلی همین ارائه‌دهنده می‌شود. کلید ذخیره‌شده نمایش داده نمی‌شود.</p>
-      <form id="provider-settings" class="studio-fields">
+    <div class="account-toolbar">
+      <div><p class="account-kicker">نشست فعال</p><p id="identity" dir="ltr"></p></div>
+      <p id="account-credits" class="account-credit-pill">اعتبار: ۰</p>
+      <button id="logout" type="button" class="secondary">خروج</button>
+    </div>
+    <nav class="panel-tabs" aria-label="بخش‌های پنل">
+      <button type="button" data-panel="usage" aria-pressed="true">اشتراک و اعتبار</button>
+      <button type="button" data-panel="history" aria-pressed="false">گزارش‌های من</button>
+      <button type="button" data-panel="connection" aria-pressed="false">مسیر اتصال</button>
+      <button type="button" data-panel="models" hidden>مدل‌ها و کلیدها</button>
+      <button type="button" data-panel="users" hidden>کاربران و توکن</button>
+    </nav>
+    <section class="account-panel" data-view="usage">
+      <div class="panel-heading"><div><h2>اشتراک و اعتبار</h2><p>وضعیت فعلی حساب.</p></div></div>
+      <div class="account-plans">
+        <section><p class="account-kicker">فعال</p><h3>حساب کاربری</h3><p>ذخیرهٔ خلاصهٔ گزارش و مسیر اتصال شخصی.</p></section>
+        <section><p class="account-kicker">اعتبار</p><h3 id="usage-credits">۰ توکن</h3><p>مدیر اعتبار را تنظیم می‌کند.</p></section>
+        <section><p class="account-kicker">رایگان</p><h3>تطبیق فایل</h3><p>مغایرت‌گیری اکسل جدا از اعتبار مدل است.</p></section>
+      </div>
+    </section>
+    <section class="account-panel" id="connection-panel" data-view="connection" hidden>
+      <h2>مسیر اتصال شخصی</h2>
+      <form id="connection-form" class="account-stack">
+        <label>نام اتصال<input name="label" maxlength="60" required value="اتصال شخصی"></label>
+        <label>لینک اتصال<textarea name="uri" maxlength="4096" required autocomplete="off" spellcheck="false" dir="ltr"></textarea></label>
+        <button class="primary">ذخیره کانفیگ</button>
+      </form>
+      <button type="button" class="secondary" id="connection-runtime">بررسی قابلیت اجرای میزبان</button>
+      <p id="connection-state" class="account-status" role="status"></p>
+    </section>
+    <section id="admin-panel" data-view="models" class="account-panel" hidden>
+      <h2>مرکز اتصال مدل‌ها</h2>
+      <div class="service-bar"><span id="service-status">در حال بررسی سرویس</span><button type="button" id="service-toggle" class="ghost">تغییر وضعیت سرویس</button></div>
+      <form id="provider-settings" class="account-stack">
         <label>ارائه‌دهنده<select name="provider"><option value="groq">Groq</option><option value="xai">Grok (xAI)</option><option value="gemini">Gemini</option></select></label>
         <label>کلید API<input name="key" type="password" maxlength="512" autocomplete="off" dir="ltr"></label>
-        <label>مسیر اتصال<select name="route"><option value="direct">مستقیم از سرور</option><option value="personal">کانفیگ شخصی حساب من</option></select></label>
+        <label>مسیر اتصال<select name="route"><option value="direct">مستقیم از سرور</option><option value="personal">کانفیگ شخصی حساب من</option><option value="relay">رلهٔ خروجی میزبان</option></select></label>
         <button type="button" id="provider-discover" class="secondary">بررسی کلید و دریافت مدل‌ها</button>
-        <div class="model-stage"><div class="studio-top"><h3>مدل‌های دریافت‌شده</h3><span id="model-count">۰ انتخاب</span></div><label>جست‌وجوی مدل<input id="model-search" type="search" placeholder="جست‌وجو در مدل‌ها…" autocomplete="off"></label><select name="models" multiple hidden aria-hidden="true" tabindex="-1"></select><div id="model-options" class="model-options"><p class="empty-state">ابتدا کلید را بررسی کنید تا مدل‌های واقعی این سرویس نمایش داده شوند.</p></div></div>
-        <p id="model-help">حداکثر ۳۰ مدل انتخاب کنید. دریافت فهرست و تولید پاسخ دو آزمون جدا هستند؛ هر مدل را پیش از استفاده تست کنید.</p>
+        <div class="model-stage"><div class="studio-top"><h3>مدل‌های دریافت‌شده</h3><span id="model-count">۰ انتخاب</span></div><label>جست‌وجوی مدل<input id="model-search" type="search" autocomplete="off"></label><select name="models" multiple hidden aria-hidden="true" tabindex="-1"></select><div id="model-options" class="model-options"></div></div>
+        <p id="model-help">حداکثر ۳۰ مدل انتخاب کنید.</p>
         <label>مدل برای تست<select name="test_model" dir="ltr"></select></label>
         <button type="button" id="provider-test" class="secondary">تست اتصال و تولید پاسخ</button>
         <button class="primary">ذخیره و اتصال مدل‌های انتخابی</button>
       </form>
-      <p id="provider-state" class="test-result" role="status" aria-live="polite"></p>
+      <p id="provider-state" class="test-result" role="status"></p>
     </section>
-    <section data-view="history" hidden class="card main-card">
-      <h2>تاریخچه عملیات</h2>
+    <section class="account-panel" data-view="history" hidden>
+      <h2>گزارش‌های من</h2>
       <div id="history"></div>
       <button id="history-more" type="button" class="secondary" hidden>گزارش‌های قدیمی‌تر</button>
     </section>
+    <section class="account-panel" id="users-panel" data-view="users" hidden>
+      <h2>کاربران و توکن</h2>
+      <form id="user-create" class="account-user-create">
+        <label>ایمیل<input name="email" type="email" required maxlength="254" dir="ltr"></label>
+        <label>رمز اولیه<input name="password" type="password" required minlength="12" maxlength="72" dir="ltr"></label>
+        <label>اعتبار اولیه<input name="credits" type="number" min="0" max="1000000" value="0"></label>
+        <button class="primary">ساخت کاربر</button>
+      </form>
+      <p id="user-admin-state" class="account-status" role="status"></p>
+      <div id="user-list" class="account-user-list"></div>
+    </section>
   </section>
 </main>
-<script type="module" src="./v6-workspace/account.mjs"></script>
+<script type="module" src="./v6-workspace/account.mjs?v=account3"></script>
 </body>
 </html>

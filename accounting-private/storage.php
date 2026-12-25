@@ -26,9 +26,56 @@ function accountingDb(array $config): PDO {
         );
         CREATE TABLE IF NOT EXISTS auth_limits (
             client TEXT PRIMARY KEY, hour INTEGER NOT NULL, requests INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS credit_ledger (
+            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+            delta INTEGER NOT NULL, balance INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL
         );");
+        ensureAccountSchema($db);
     } finally { umask($mask); }
     return $db;
+}
+
+function ensureAccountSchema(PDO $db): void {
+    $columns = [];
+    foreach ($db->query('PRAGMA table_info(users)') as $column) $columns[$column['name']] = true;
+    if (empty($columns['disabled'])) $db->exec('ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0');
+    if (empty($columns['credits'])) $db->exec('ALTER TABLE users ADD COLUMN credits INTEGER NOT NULL DEFAULT 0');
+    if (empty($columns['created_at'])) $db->exec("ALTER TABLE users ADD COLUMN created_at TEXT NOT NULL DEFAULT ''");
+}
+
+function accountRecord(PDO $db, int $userId): ?array {
+    $stmt = $db->prepare('SELECT id,email,credits,disabled,created_at FROM users WHERE id=?');
+    $stmt->execute([$userId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row) return null;
+    return [
+        'id'=>(int)$row['id'],
+        'email'=>$row['email'],
+        'credits'=>(int)$row['credits'],
+        'disabled'=>(int)$row['disabled']===1,
+        'created_at'=>$row['created_at'],
+    ];
+}
+
+function setUserCredits(PDO $db, int $userId, int $credits, string $reason): array {
+    if ($credits < 0 || $credits > 1000000) throw new InvalidArgumentException('credits');
+    $db->beginTransaction();
+    try {
+        $stmt = $db->prepare('SELECT credits FROM users WHERE id=?');
+        $stmt->execute([$userId]);
+        $current = $stmt->fetchColumn();
+        if ($current === false) throw new RuntimeException('missing_user');
+        $delta = $credits - (int)$current;
+        $db->prepare('UPDATE users SET credits=? WHERE id=?')->execute([$credits, $userId]);
+        $db->prepare('INSERT INTO credit_ledger(user_id,delta,balance,reason,created_at) VALUES(?,?,?,?,?)')
+            ->execute([$userId, $delta, $credits, $reason, gmdate('c')]);
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
+    return accountRecord($db, $userId);
 }
 
 function accountingSecret(): string {

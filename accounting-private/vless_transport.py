@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from urllib.parse import parse_qs, unquote, urlsplit
 
-ALLOWED_HOSTS = {"api.groq.com", "generativelanguage.googleapis.com"}
+ALLOWED_HOSTS = {"api.groq.com", "generativelanguage.googleapis.com", "api.x.ai"}
 MAX_RESPONSE = 524288
 
 

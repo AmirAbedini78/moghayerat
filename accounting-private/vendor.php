@@ -24,18 +24,23 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
             'contents'=>[...$turns,['role'=>'user','parts'=>[['text'=>$prompt[1] ?? '']]]],
             'generationConfig'=>['temperature'=>0.2,'maxOutputTokens'=>min(4096,(int)($config['max_output']??1400))]];
     }
-    if ($provider === 'xai' && $proxy !== null) return ['status'=>'rejected'];
+    $headers[]='Content-Type: application/json';
+    $body = $chat ? json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : '';
     if (is_array($proxy)) {
-        $headers[]='Content-Type: application/json';
-        $response=pythonTransport(['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,
-            'body'=>$chat?json_encode($payload,JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR):'',
-            'profile'=>$proxy['uri']],$proxy['config']);
+        if (!function_exists('hostTransport')) require_once __DIR__.'/transport.php';
+        $host = $proxy['config'] ?? [];
+        $request = ['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body];
+        if (!empty($proxy['relay'])) {
+            $response = relayTransport($request, $host);
+        } else {
+            $request['profile'] = $proxy['uri'] ?? '';
+            $response = hostTransport($request, $host);
+        }
         if (isset($response['error'])) return ['status'=>'unavailable','transport_error'=>$response['error']];
         return parseVendorResponse($provider,$config,$chat,$response['http_code']??0,$response['body']??'');
     }
     $curl = curl_init($url);
     $response = '';
-    $headers[] = 'Content-Type: application/json';
     curl_setopt_array($curl, [
         CURLOPT_HTTPHEADER=>$headers, CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>$chat ? 12 : 8,
@@ -50,13 +55,29 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
     ]);
     if ($chat) {
         curl_setopt($curl, CURLOPT_POST, true);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $body);
     }
     $ok = curl_exec($curl);
     $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
-    if (!$ok) return ['status'=>'unavailable'];
-    return parseVendorResponse($provider,$config,$chat,$code,$response);
+    if (!$ok) {
+        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body);
+        return $fallback ?? ['status'=>'unavailable'];
+    }
+    $parsed = parseVendorResponse($provider,$config,$chat,$code,$response);
+    if (($parsed['status'] ?? '') === 'forbidden') {
+        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body);
+        if ($fallback !== null) return $fallback;
+    }
+    return $parsed;
+}
+
+function vendorRelayFallback(string $provider, array $config, string $url, bool $chat, array $headers, string $body): ?array {
+    if (empty($config['relay_url']) || empty($config['relay_secret'])) return null;
+    if (!function_exists('relayTransport')) require_once __DIR__.'/transport.php';
+    $response = relayTransport(['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body], $config);
+    if (isset($response['error'])) return ['status'=>'unavailable','transport_error'=>$response['error']];
+    return parseVendorResponse($provider,$config,$chat,$response['http_code']??0,$response['body']??'');
 }
 
 function parseVendorResponse(string $provider, array $config, bool $chat, int $code, string $response): array {
@@ -88,4 +109,3 @@ function parseVendorResponse(string $provider, array $config, bool $chat, int $c
     $models = !empty($config['discover']) ? $found : array_values(array_intersect($config['models'],$found));
     return ['status'=>$models ? 'ok' : 'incomplete','models'=>$models,'next'=>is_string($data['nextPageToken']??null) ? $data['nextPageToken'] : ''];
 }
-
