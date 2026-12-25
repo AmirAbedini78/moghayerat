@@ -64,7 +64,7 @@ try {
     }
     $previewActions = ['session','connection','history','register','login','logout','save','trial'];
     if ($preview && !in_array($action, $previewActions, true)) fail('این قابلیت در پیش‌نمایش غیرفعال است.',403);
-    if (!$preview) {require $private.'/transport.php';require_once $private.'/vendor.php';}
+    if (!$preview) {require_once $private.'/transport.php';require_once $private.'/vendor.php';}
     function providerReady(array $setting): bool {return !empty($setting['key']) && !empty($setting['models']);}
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
     if ($method==='GET' && $action==='connection') {

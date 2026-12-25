@@ -122,8 +122,8 @@ if (!is_string($route) || (!isset($routes[$route]) && !in_array($route,['persona
 $proxy = $routes[$route]['proxy'] ?? null;
 if ($route==='personal') {
     try {
-        if (!function_exists('accountingDb')) require $private.'/storage.php';
-        require $private.'/transport.php';
+        if (!function_exists('accountingDb')) require_once $private.'/storage.php';
+        require_once $private.'/transport.php';
         session_name('BCSRP_ACCOUNT');
         session_start();
         $user=$_SESSION['user']??null;
