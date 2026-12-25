@@ -101,8 +101,10 @@ try {
             $visible[$provider]=['configured'=>isset($stored[$provider]) || !empty($fallback['key']),
                 'models'=>isset($stored[$provider]) ? json_decode($stored[$provider],true) : ($fallback['models']??[])];
         }
+        $svcUri = serviceConnectionSecret($db);
+        $svcMeta = $svcUri ? array_merge(serviceConnectionMeta($db) ?? [], profileMetadata($svcUri)) : null;
         result(['providers'=>$visible,'enabled'=>($db->query("SELECT value FROM service_settings WHERE name='enabled'")->fetchColumn() ?: (!empty($config['enabled'])?'1':'0'))==='1',
-            'relay'=>relayReady($config),'python'=>empty(hostRuntime($config)['error'])]);
+            'relay'=>relayReady($config),'python'=>empty(hostRuntime($config)['error']),'service_connection'=>$svcMeta]);
     }
     if ($method==='GET' && $action==='users') {
         if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
@@ -241,6 +243,10 @@ try {
             $uri=profileSecret($db,(int)$user['id']);
             if (!$uri || !profileMetadata($uri)['supported']) fail('ابتدا کانفیگ شخصی پشتیبانی‌شده ذخیره کنید.');
             $proxy=['uri'=>$uri,'config'=>$config];
+        } elseif ($route==='service') {
+            $uri=serviceConnectionSecret($db);
+            if (!$uri || !profileMetadata($uri)['supported']) fail('ابتدا کانفیگ اشتراکی مدیر را ذخیره کنید.');
+            $proxy=['uri'=>$uri,'config'=>$config];
         } elseif ($route==='relay') {
             if (!relayReady($config)) fail('رلهٔ خروجی روی میزبان تنظیم نشده است.');
             $proxy=['relay'=>true,'config'=>$config];
@@ -279,6 +285,24 @@ try {
         $active=($body['enabled']??false)===true;
         $db->prepare('INSERT INTO service_settings VALUES(?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value')->execute(['enabled',$active?'1':'0']);
         result(['ok'=>true,'enabled'=>$active]);
+    }
+    if ($action==='service-connection') {
+        if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
+        $uri=trim((string)($body['uri']??''));
+        $label=trim((string)($body['label']??'مسیر اشتراکی مدیر')) ?: 'مسیر اشتراکی مدیر';
+        if (strlen($label)>160) fail('نام اتصال طولانی است.');
+        if ($uri==='') {
+            clearServiceConnection($db);
+            result(['ok'=>true,'profile'=>null]);
+        }
+        try {$meta=profileMetadata($uri);} catch (Throwable $error) {
+            $reason=$error->getMessage();
+            if($reason==='mtproto_not_https_proxy') fail('پروکسی MTProto تلگرام فقط ترافیک تلگرام را عبور می‌دهد و امکان عبور HTTPS مدل‌های هوش مصنوعی را ندارد. از VLESS، VMess یا SS استفاده کنید.');
+            if($reason==='requires_protocol_engine') fail('این لینک به موتور پروتکل روی سرور نیاز دارد.');
+            fail('ساختار لینک اتصال معتبر نیست.');
+        }
+        saveServiceConnection($db,$label,$uri);
+        result(['ok'=>true,'profile'=>array_merge(['label'=>$label,'updated_at'=>gmdate('c')],$meta)]);
     }
     if ($action==='provider') {
         if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);

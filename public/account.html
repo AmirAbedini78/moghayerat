@@ -76,7 +76,7 @@
       <form id="provider-settings" class="account-stack">
         <label>ارائه‌دهنده<select name="provider"><option value="groq">Groq</option><option value="xai">Grok (xAI)</option><option value="gemini">Gemini</option></select></label>
         <label>کلید API<input name="key" type="password" maxlength="512" autocomplete="off" dir="ltr"></label>
-        <label>مسیر اتصال<select name="route"><option value="direct">مستقیم از سرور</option><option value="personal">کانفیگ شخصی حساب من</option><option value="relay">رلهٔ خروجی میزبان</option></select></label>
+        <label>مسیر اتصال<select name="route"><option value="service">مسیر اشتراکی مدیر</option><option value="direct">مستقیم از سرور</option><option value="personal">کانفیگ شخصی حساب من</option><option value="relay">رلهٔ خروجی میزبان</option></select></label>
         <button type="button" id="provider-discover" class="secondary">بررسی کلید و دریافت مدل‌ها</button>
         <div class="model-stage"><div class="studio-top"><h3>مدل‌های دریافت‌شده</h3><span id="model-count">۰ انتخاب</span></div><label>جست‌وجوی مدل<input id="model-search" type="search" autocomplete="off"></label><select name="models" multiple hidden aria-hidden="true" tabindex="-1"></select><div id="model-options" class="model-options"></div></div>
         <p id="model-help">حداکثر ۳۰ مدل انتخاب کنید.</p>
@@ -85,6 +85,16 @@
         <button class="primary">ذخیره و اتصال مدل‌های انتخابی</button>
       </form>
       <p id="provider-state" class="test-result" role="status"></p>
+      <div class="account-shared-route">
+        <h3>کانفیگ اشتراکی برای همهٔ کاربران</h3>
+        <p>با ذخیرهٔ یک لینک VLESS، VMess یا SS در اینجا، همهٔ کاربران بدون نیاز به کانفیگ شخصی از این مسیر به مدل‌ها متصل می‌شوند. پروکسی MTProto تلگرام فقط برای تلگرام است و HTTPS مدل‌ها را عبور نمی‌دهد.</p>
+        <form id="service-connection-form" class="account-stack">
+          <label>نام مسیر اشتراکی<input name="label" maxlength="60" required value="مسیر اشتراکی مدیر"></label>
+          <label>لینک اتصال (VLESS / VMess / SS)<textarea name="uri" maxlength="4096" autocomplete="off" spellcheck="false" dir="ltr" placeholder="vless://… یا vmess://… یا ss://…"></textarea></label>
+          <div class="account-auth-actions"><button class="primary" type="submit">ذخیره برای همهٔ کاربران</button><button class="secondary" type="button" id="service-connection-clear">حذف مسیر اشتراکی</button></div>
+        </form>
+        <p id="service-connection-state" class="account-status" role="status"></p>
+      </div>
     </section>
     <section class="account-panel" data-view="history" hidden>
       <h2>گزارش‌های من</h2>
@@ -104,6 +114,6 @@
     </section>
   </section>
 </main>
-<script type="module" src="./v6-workspace/account.mjs?v=account3"></script>
+<script type="module" src="./v6-workspace/account.mjs?v=account4"></script>
 </body>
 </html>

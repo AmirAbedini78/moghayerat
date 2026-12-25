@@ -30,6 +30,10 @@ function accountingDb(array $config): PDO {
         CREATE TABLE IF NOT EXISTS credit_ledger (
             id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
             delta INTEGER NOT NULL, balance INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS service_connection (
+            id INTEGER PRIMARY KEY CHECK(id=1), label TEXT NOT NULL,
+            nonce TEXT NOT NULL, ciphertext TEXT NOT NULL, updated_at TEXT NOT NULL
         );");
         ensureAccountSchema($db);
     } finally { umask($mask); }
@@ -121,4 +125,27 @@ function storedProviders(PDO $db): array {
         $providers[$row['provider']] = ['key'=>$key,'models'=>$models];
     }
     return $providers;
+}
+
+function serviceConnectionSecret(PDO $db): ?string {
+    $row = $db->query('SELECT nonce,ciphertext FROM service_connection WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+    if (!$row) return null;
+    $plain = openAccountingSecret(base64_decode($row['ciphertext'], true), base64_decode($row['nonce'], true));
+    if ($plain === false) throw new RuntimeException('Service connection unavailable');
+    return $plain;
+}
+
+function serviceConnectionMeta(PDO $db): ?array {
+    $row = $db->query('SELECT label,updated_at FROM service_connection WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+function saveServiceConnection(PDO $db, string $label, string $uri): void {
+    [$nonce, $encrypted] = sealAccountingSecret($uri);
+    $stmt = $db->prepare('INSERT INTO service_connection VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET label=excluded.label,nonce=excluded.nonce,ciphertext=excluded.ciphertext,updated_at=excluded.updated_at');
+    $stmt->execute([$label, base64_encode($nonce), base64_encode($encrypted), gmdate('c')]);
+}
+
+function clearServiceConnection(PDO $db): void {
+    $db->exec('DELETE FROM service_connection WHERE id=1');
 }

@@ -67,18 +67,23 @@ $config['database'] ??= $private.'/accounting.sqlite';
 $config['state_file'] ??= $private.'/rate.json';
     if (is_readable($private.'/admin-local.php')) $config=array_replace($config,require $private.'/admin-local.php');
 $providers = $config['providers'] ?? [];
+$serviceConnUri = null;
 if (!empty($config['database']) && is_readable($config['database']) && is_readable($private.'/storage.php')) {
     try {
-        require $private.'/storage.php';
+        require_once $private.'/storage.php';
         $serviceDb=accountingDb($config);
         $providers = array_replace($providers, storedProviders($serviceDb));
         $serviceEnabled=$serviceDb->query("SELECT value FROM service_settings WHERE name='enabled'")->fetchColumn();
         if ($serviceEnabled!==false) $config['enabled']=$serviceEnabled==='1';
+        $serviceConnUri = serviceConnectionSecret($serviceDb);
     } catch (Throwable $error) {
         error_log('BCSRP provider store unavailable: '.get_class($error));
         respond(['status'=>'unconfigured','message'=>'مخزن کلیدهای سرویس در دسترس نیست.'],503);
     }
 }
+$serviceConnReady = is_string($serviceConnUri) && $serviceConnUri !== '' && (function () use ($serviceConnUri): bool {
+    try { return !empty(profileMetadata($serviceConnUri)['supported']); } catch (Throwable) { return false; }
+})();
 foreach ($providers as &$providerSetting) {
     if (!is_array($providerSetting)) continue;
     $providerSetting['relay_url']=$config['relay_url']??'';
@@ -93,6 +98,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET' && $action === 'config') {
     $visible = [];
+    if ($serviceConnReady) $visible[]=['id'=>'service','label'=>'مسیر اشتراکی مدیر'];
     foreach ($routes as $id=>$route) $visible[] = ['id'=>$id,'label'=>$route['label']];
     $visible[]=['id'=>'personal','label'=>'کانفیگ شخصی حساب من'];
     if (relayReady($config)) $visible[]=['id'=>'relay','label'=>'رلهٔ خروجی میزبان'];
@@ -113,13 +119,17 @@ $raw = file_get_contents('php://input', false, null, 0, 24577);
 if ($raw === false || strlen($raw)>24576) respond(['status'=>'rejected'],413);
 $body = json_decode($raw,true,8);
 if (!is_array($body)) respond(['status'=>'rejected'],400);
-$route = $body['route'] ?? 'direct';
+$route = $body['route'] ?? ($serviceConnReady ? 'service' : 'direct');
 $name = $body['provider'] ?? 'auto';
-if (!is_string($route) || (!isset($routes[$route]) && !in_array($route,['personal','relay'],true)) || !in_array($name,[...$known,'auto'],true)) {
+if (!is_string($route) || (!isset($routes[$route]) && !in_array($route,['personal','service','relay'],true)) || !in_array($name,[...$known,'auto'],true)) {
     respond(['status'=>'rejected'],400);
 }
 // A request can select an administrative route by identifier only.
 $proxy = $routes[$route]['proxy'] ?? null;
+if ($route==='service') {
+    if (!$serviceConnReady) respond(['status'=>'unconfigured'],400);
+    $proxy=['uri'=>$serviceConnUri,'config'=>$config];
+}
 if ($route==='personal') {
     try {
         if (!function_exists('accountingDb')) require_once $private.'/storage.php';

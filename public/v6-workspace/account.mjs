@@ -103,7 +103,7 @@ async function init() {
   if($('users-panel')) $('users-panel').hidden=!session.admin;
   switchPanel(session.admin?'models':'usage');
   if (session.admin) {
-    {const info=await api('admin');settings=info.providers;serviceEnabled=info.enabled;renderService();}
+    {const info=await api('admin');settings=info.providers;serviceEnabled=info.enabled;renderService();renderServiceConnection(info.service_connection);}
     showProvider();
     await loadUsers();
   }
@@ -173,6 +173,25 @@ root.querySelectorAll('[data-panel]').forEach(button=>button.onclick=()=>switchP
 $('model-search').oninput=event=>{const q=event.target.value.toLowerCase();root.querySelectorAll('.model-option').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(q));};
 function renderService(){$('service-status').textContent=serviceEnabled?'● سرویس AI فعال است':'○ سرویس AI متوقف است';$('service-toggle').textContent=serviceEnabled?'توقف سرویس':'فعال‌کردن سرویس';}
 $('service-toggle').onclick=async()=>{try{const r=await api('service',{csrf:session.csrf,enabled:!serviceEnabled});serviceEnabled=r.enabled;renderService();}catch(error){report(error);}};
+function renderServiceConnection(profile){
+  const state=$('service-connection-state'); if(!state) return;
+  state.textContent=profile ? 'مسیر اشتراکی فعال است · '+(profile.label||'مسیر اشتراکی')+' · '+(profile.protocol||'VLESS')+(profile.supported?' · آماده برای همهٔ کاربران':' · نیازمند موتور پروتکل') : 'مسیر اشتراکی تنظیم نشده است.';
+}
+if($('service-connection-form')) $('service-connection-form').onsubmit=async event=>{
+  event.preventDefault();
+  const values=new FormData(event.currentTarget);
+  const uri=String(values.get('uri')||'').trim();
+  if(!uri){$('service-connection-state').textContent='لینک اتصال را وارد کنید.';return;}
+  try{
+    const r=await api('service-connection',{csrf:session.csrf,label:values.get('label'),uri});
+    event.currentTarget.elements.uri.value='';
+    renderServiceConnection(r.profile);
+  }catch(error){$('service-connection-state').textContent=error.message;}
+};
+if($('service-connection-clear')) $('service-connection-clear').onclick=async()=>{
+  try{await api('service-connection',{csrf:session.csrf,uri:''});renderServiceConnection(null);}
+  catch(error){$('service-connection-state').textContent=error.message;}
+};
 
 async function loadUsers() {
   const list=$('user-list'); if(!list) return;
