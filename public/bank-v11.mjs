@@ -1,5 +1,5 @@
 import {comparisonRows} from './reconciliation-comparison.mjs';
-import {applyModelReport, askContext, packSheet} from './reconciliation-model.mjs';
+import {applyModelReport, askContext, packSheet} from './reconciliation-model.mjs?v=model2';
 import {SheetEditor} from './sheet-editor.mjs?v=flow1';
 import {latin,label,normalize,reconcile} from './engine.mjs';
 import {workbook} from './spreadsheet.mjs';
@@ -12,6 +12,7 @@ const number=new Intl.NumberFormat('fa-IR');
 const date=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'UTC'});
 const isoDate=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'});
 const formatDate=d=>date.format(d*86400000);
+const showDate=row=>row?.date?formatDate(row.date):(row?.rawDate||'—');
 const formatIso=d=>isoDate.format(d*86400000);
 const make=(tag,value,cls)=>{
   const node=document.createElement(tag);
@@ -413,7 +414,7 @@ function metric(title,value) {
   item.append(make('strong',number.format(value)),make('span',title));return item;
 }
 function transaction(r, withRef=false) {
-  return 'ردیف '+number.format(r.row)+' · '+formatDate(r.date)+(r.description?' · '+r.description:'')+
+  return 'ردیف '+number.format(r.row)+' · '+showDate(r)+(r.description?' · '+r.description:'')+
     (withRef&&r.ref?' · پیگیری '+r.ref.slice(0,45):'');
 }
 function manualSelect(a) {
@@ -510,7 +511,7 @@ function draw() {
       const {name,book:workbook,config,sheet,headers}=files[key];
       audit.append(make('h4',sides[key]));
       audit.append(make('p',name+' · '+workbook.sheets[sheet]+' · ردیف '+sourceRow(row)));
-      const normalized=row.message?'':(' · تاریخ: '+formatDate(row.date)+(row.ref?' · پیگیری: '+row.ref:''));
+      const normalized=row.message?'':(' · تاریخ: '+showDate(row)+(row.ref?' · پیگیری: '+row.ref:''));
       const fields=config.type==='split'?['credit','debit']:['amount'];
       const amountColumns=fields.map(field=>headers[config[field]]||'ستون '+number.format(+config[field]+1)).join('، ');
       audit.append(make('p','ستون مبلغ: '+amountColumns+' · واحد ورودی: '+(config.unit==='toman'?'تومان (×۱۰ برای تبدیل به ریال)':'ریال')+normalized));
@@ -543,7 +544,7 @@ function draw() {
     });
     function side(tr,row,key,kind,choose){
       const cls='sheet-data '+key+(row?'':' sheet-empty');
-      const values=row?[sourceRow(row),row.message?'—':formatDate(row.date),row.message?'خطای خواندن':(row.description||row.ref||'—'),amountText(row)]:['','—','—','—'];
+      const values=row?[sourceRow(row),row.message?'—':showDate(row),row.message?'خطای خواندن':(row.description||row.ref||'—'),amountText(row)]:['','—','—','—'];
       values.forEach((value,i)=>{
         const cell=tr.insertCell();cell.className=cls+(i===3?' sheet-amount':'')+(i===3&&kind==='amount'?' amount-gap':'');cell.textContent=value;
       if(row&&i===2&&!['amount','matched'].includes(kind)){
@@ -643,7 +644,7 @@ function draw() {
 }
 async function exportReport() {
   const txHeader=['ردیف','تاریخ شمسی','تاریخ میلادی','مبلغ (ریال)','پیگیری','شرح'];
-  const tx=r=>[r.row,formatDate(r.date),formatIso(r.date),r.amount,r.ref,r.description];
+  const tx=r=>[r.row,r.date?formatDate(r.date):(r.rawDate||''),r.date?formatIso(r.date):'',r.amount,r.ref,r.description];
   const bankHeader=txHeader.map(name=>'بانک · '+name);
   const bookHeader=txHeader.map(name=>'دفتر · '+name);
   const sheets=[

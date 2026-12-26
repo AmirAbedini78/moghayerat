@@ -57,13 +57,16 @@ function readSide(entry, raw) {
       } else if (spec.amount >= 0) signed = amount(cell(row, spec.amount), spec.unit);
       else throw Error('ستون مبلغ در پاسخ مدل مشخص نیست.');
       if (!signed) throw Error('مبلغ تراکنش صفر است.');
+      const rawDate = String(cell(row, spec.date) || '');
       let date = 0;
-      try { date = dateValue(cell(row, spec.date), spec.calendar, entry.book.epoch1904); }
-      catch { date = 0; }
+      for (const calendar of [spec.calendar, 'auto', 'jalali', 'gregorian']) {
+        try { date = dateValue(rawDate, calendar, entry.book.epoch1904); break; }
+        catch { date = 0; }
+      }
       clean.push({
-        row: row.number, amount: signed, date,
+        row: row.number, amount: signed, date, rawDate,
         ref: latin(cell(row, spec.ref)).toLowerCase(),
-        description: String(cell(row, spec.desc) || cell(row, spec.date) || '').slice(0, 180),
+        description: String(cell(row, spec.desc) || rawDate || '').slice(0, 180),
       });
     } catch (error) {
       errors.push({row: row.number, message: error.message});
