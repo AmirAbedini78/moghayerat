@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-function vendor(string $provider, array $config, string|array|null $proxy, string $model = '', array $prompt = [], array $history = [], string $pageToken = ''): array {
+function vendor(string $provider, array $config, string|array|null $proxy, string $model = '', array $prompt = [], array $history = [], string $pageToken = '', array $options = []): array {
     if (!is_array($proxy) && !function_exists('curl_init')) return ['status'=>'runtime'];
     if (!providerReady($config)) return ['status'=>'unconfigured'];
     $chatApi = in_array($provider, ['groq', 'xai'], true);
@@ -9,7 +9,7 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
         $base = $provider === 'xai' ? 'https://api.x.ai/v1/' : 'https://api.groq.com/openai/v1/';
         $url = $base . ($chat ? 'chat/completions' : 'models');
         $headers = ['Authorization: Bearer ' . $config['key']];
-        $payload = ['model'=>$model, 'temperature'=>0.2, 'max_completion_tokens'=>min(4096,(int)($config['max_output']??1400)), 'messages'=>[
+        $payload = ['model'=>$model, 'temperature'=>0.1, 'max_completion_tokens'=>min((int)($options['max_output_cap']??4096),(int)($options['max_output']??$config['max_output']??1400)), 'messages'=>[
             ['role'=>'system','content'=>$prompt[0] ?? ''], ...$history, ['role'=>'user','content'=>$prompt[1] ?? ''],
         ]];
     } else {
@@ -22,14 +22,15 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
         ], $history);
         $payload = ['systemInstruction'=>['parts'=>[['text'=>$prompt[0] ?? '']]],
             'contents'=>[...$turns,['role'=>'user','parts'=>[['text'=>$prompt[1] ?? '']]]],
-            'generationConfig'=>['temperature'=>0.2,'maxOutputTokens'=>min(4096,(int)($config['max_output']??1400))]];
+            'generationConfig'=>['temperature'=>0.2,'maxOutputTokens'=>min((int)($options['max_output_cap']??4096),(int)($options['max_output']??$config['max_output']??1400))]];
+        if (!empty($options['json'])) $payload['generationConfig']['responseMimeType']='application/json';
     }
     $headers[]='Content-Type: application/json';
     $body = $chat ? json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : '';
     if (is_array($proxy)) {
         if (!function_exists('hostTransport')) require_once __DIR__.'/transport.php';
         $host = $proxy['config'] ?? [];
-        $request = ['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body];
+        $request = ['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body,'timeout'=>(int)($options['timeout']??($chat?12:8)),'max_response'=>(int)($options['max_response']??524288)];
         if (!empty($proxy['relay'])) {
             $response = relayTransport($request, $host);
         } else {
@@ -43,12 +44,12 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
     $response = '';
     curl_setopt_array($curl, [
         CURLOPT_HTTPHEADER=>$headers, CURLOPT_FOLLOWLOCATION=>false,
-        CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>$chat ? 12 : 8,
+        CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>(int)($options['timeout']??($chat?12:8)),
         CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2,
         CURLOPT_PROXY=>$proxy ?? '', CURLOPT_NOPROXY=>$proxy === null ? '*' : '',
         CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
         CURLOPT_WRITEFUNCTION=>static function ($curl, string $chunk) use (&$response): int {
-            if (strlen($response) + strlen($chunk) > 524288) return 0;
+            if (strlen($response) + strlen($chunk) > (int)($options['max_response']??524288)) return 0;
             $response .= $chunk;
             return strlen($chunk);
         },
@@ -61,21 +62,21 @@ function vendor(string $provider, array $config, string|array|null $proxy, strin
     $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
     if (!$ok) {
-        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body);
+        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body, $options);
         return $fallback ?? ['status'=>'unavailable'];
     }
     $parsed = parseVendorResponse($provider,$config,$chat,$code,$response);
     if (($parsed['status'] ?? '') === 'forbidden') {
-        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body);
+        $fallback = vendorRelayFallback($provider, $config, $url, $chat, $headers, $body, $options);
         if ($fallback !== null) return $fallback;
     }
     return $parsed;
 }
 
-function vendorRelayFallback(string $provider, array $config, string $url, bool $chat, array $headers, string $body): ?array {
+function vendorRelayFallback(string $provider, array $config, string $url, bool $chat, array $headers, string $body, array $options = []): ?array {
     if (empty($config['relay_url']) || empty($config['relay_secret'])) return null;
     if (!function_exists('relayTransport')) require_once __DIR__.'/transport.php';
-    $response = relayTransport(['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body], $config);
+    $response = relayTransport(['url'=>$url,'method'=>$chat?'POST':'GET','headers'=>$headers,'body'=>$body,'timeout'=>(int)($options['timeout']??($chat?12:8))], $config);
     if (isset($response['error'])) return ['status'=>'unavailable','transport_error'=>$response['error']];
     return parseVendorResponse($provider,$config,$chat,$response['http_code']??0,$response['body']??'');
 }

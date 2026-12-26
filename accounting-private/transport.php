@@ -30,8 +30,9 @@ function pythonTransport(array $input, array $config): array {
         foreach ($pipes as $pipe) stream_set_blocking($pipe, false);
         $request = json_encode($input, JSON_THROW_ON_ERROR);
         $sent = 0; $output = ''; $started = microtime(true); $failed = false;
+        $budget = max(20, min(150, (int)($input['timeout'] ?? 12) + 8));
         while (true) {
-            if (microtime(true) - $started > 20) { $failed = true; break; }
+            if (microtime(true) - $started > $budget) { $failed = true; break; }
             if (isset($pipes[0]) && $sent < strlen($request)) {
                 $written = @fwrite($pipes[0], substr($request, $sent, 8192));
                 if ($written === false) { $failed = true; break; }
@@ -40,7 +41,7 @@ function pythonTransport(array $input, array $config): array {
             if (isset($pipes[0]) && $sent === strlen($request)) { fclose($pipes[0]); unset($pipes[0]); }
             $output .= stream_get_contents($pipes[1], 65536) ?: '';
             stream_get_contents($pipes[2], 65536);
-            if (strlen($output) > 3200000) { $failed = true; break; }
+            if (strlen($output) > 8000000) { $failed = true; break; }
             $status = proc_get_status($process);
             if (!$status['running']) {
                 $output .= stream_get_contents($pipes[1]) ?: '';
@@ -90,12 +91,12 @@ function relayTransport(array $input, array $config): array {
         ],
         CURLOPT_FOLLOWLOCATION=>false,
         CURLOPT_CONNECTTIMEOUT=>5,
-        CURLOPT_TIMEOUT=>18,
+        CURLOPT_TIMEOUT=>max(18, min(150, (int)($input['timeout'] ?? 12) + 6)),
         CURLOPT_SSL_VERIFYPEER=>true,
         CURLOPT_SSL_VERIFYHOST=>2,
         CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
         CURLOPT_WRITEFUNCTION=>static function ($curl, string $chunk) use (&$response): int {
-            if (strlen($response) + strlen($chunk) > 600000) return 0;
+            if (strlen($response) + strlen($chunk) > 2500000) return 0;
             $response .= $chunk;
             return strlen($chunk);
         },

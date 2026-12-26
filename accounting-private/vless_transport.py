@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 ALLOWED_HOSTS = {"api.groq.com", "generativelanguage.googleapis.com", "api.x.ai"}
 MAX_RESPONSE = 524288
+MAX_REQUEST = 400000
 
 
 def parse_profile(uri):
@@ -143,6 +144,13 @@ def request(data):
         from proxy_engine import request as engine_request
         return engine_request(data)
     sock = public_socket(profile["host"], profile["port"])
+    timeout = data.get("timeout", 12)
+    if not isinstance(timeout, int) or timeout < 5 or timeout > 120:
+        timeout = 12
+    sock.settimeout(timeout)
+    limit = data.get("max_response", MAX_RESPONSE)
+    if not isinstance(limit, int) or limit < 1024 or limit > 2000000:
+        limit = MAX_RESPONSE
     try:
         ctx = context()
         ctx.set_alpn_protocols(profile["alpn"])
@@ -169,8 +177,8 @@ def request(data):
             inner.sendall(packet.encode("ascii") + body)
             response = http.client.HTTPResponse(inner)
             response.begin()
-            content = response.read(MAX_RESPONSE + 1)
-            if len(content) > MAX_RESPONSE:
+            content = response.read(limit + 1)
+            if len(content) > limit:
                 raise ValueError("response_too_large")
             return {"http_code": response.status, "body": content.decode("utf-8")}
     finally:
@@ -197,8 +205,8 @@ class VlessResponseStream:
 
 def main():
     try:
-        raw = sys.stdin.buffer.read(400001)
-        if len(raw) > 400000:
+        raw = sys.stdin.buffer.read(1600001)
+        if len(raw) > 1600000:
             raise ValueError("request_too_large")
         data = json.loads(raw)
         if data.get("capabilities"):

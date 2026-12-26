@@ -94,7 +94,9 @@ def request(data):
                 try:sock=socket.create_connection(('127.0.0.1',local_port),.2);break
                 except OSError:time.sleep(.04)
             if sock is None:raise ValueError('protocol_engine_start_timeout')
-            sock.settimeout(8);sock.sendall(b'\x05\x01\x02')
+            timeout=data.get('timeout',12)
+            if not isinstance(timeout,int) or timeout<5 or timeout>120: timeout=12
+            sock.settimeout(timeout);sock.sendall(b'\x05\x01\x02')
             if exact(sock,2)!=b'\x05\x02':raise ValueError('socks_auth_required')
             u=username.encode();pw=password.encode();sock.sendall(b'\x01'+bytes([len(u)])+u+bytes([len(pw)])+pw)
             if exact(sock,2)!=b'\x01\x00':raise ValueError('socks_auth_failed')
@@ -111,8 +113,10 @@ def request(data):
             path=target.path or '/'
             if target.query:path+='?'+target.query
             packet=data['method']+' '+path+' HTTP/1.1\r\n'+''.join(k+': '+v+'\r\n' for k,v in headers.items())+'\r\n'
-            inner.sendall(packet.encode('ascii')+body);response=http.client.HTTPResponse(inner);response.begin();content=response.read(MAX_RESPONSE+1)
-            if len(content)>MAX_RESPONSE:raise ValueError('response_too_large')
+            limit=data.get('max_response',MAX_RESPONSE)
+            if not isinstance(limit,int) or limit<1024 or limit>2000000: limit=MAX_RESPONSE
+            inner.sendall(packet.encode('ascii')+body);response=http.client.HTTPResponse(inner);response.begin();content=response.read(limit+1)
+            if len(content)>limit:raise ValueError('response_too_large')
             return {'http_code':response.status,'body':content.decode()}
         finally:
             if sock:sock.close()
