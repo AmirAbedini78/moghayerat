@@ -63,17 +63,20 @@ export class SheetEditor {
   }
   render(message='') {
     const root=el('section',undefined,'sheet-editor');
-    const toolbar=el('div',undefined,'grid-toolbar');
+    const toolbar=el('div',undefined,'sheet-toolbar');
     const undo=el('button','بازگردانی','secondary'),redo=el('button','اجرای مجدد','secondary');
     undo.type=redo.type='button';undo.disabled=!this.undoStack.length;redo.disabled=!this.redoStack.length;
     undo.onclick=()=>this.moveHistory(true);redo.onclick=()=>this.moveHistory(false);
-    const address=el('strong','سلول'),formula=el('input');
+    const address=el('strong','سلول','sheet-address'),formula=el('input');
+    formula.className='sheet-formula';
     formula.setAttribute('aria-label','مقدار یا فرمول سلول انتخابی');
     formula.placeholder='سلول را انتخاب کنید؛ مثال =B2*1.2';formula.dir='ltr';formula.disabled=true;
     formula.addEventListener('keydown',event=>{
       if(event.key==='Enter'&&this.selection){event.preventDefault();this.commit(...this.selection,formula.value);}
     });
-    toolbar.append(undo,redo,address,formula);
+    const historyButtons=el('div',undefined,'sheet-history-actions');
+    historyButtons.append(undo,redo);
+    toolbar.append(historyButtons,address,formula);
     const wrap=el('div',undefined,'table-wrap'),grid=el('table');
     grid.setAttribute('aria-label','ویرایشگر '+this.table.name);
     const header=grid.createTHead().insertRow();
@@ -102,13 +105,13 @@ export class SheetEditor {
       });
     });
     wrap.append(grid);
-    const navigation=el('div',undefined,'grid-toolbar');
+    const navigation=el('div',undefined,'sheet-pager');
     const prev=el('button','صفحه قبل','secondary'),next=el('button','صفحه بعد','secondary');
     prev.type=next.type='button';prev.disabled=this.page===0;next.disabled=(this.page+1)*size>=this.table.rows.length;
     prev.onclick=()=>{this.page--;this.render();};next.onclick=()=>{this.page++;this.render();};
     navigation.append(prev,el('span','صفحه '+(this.page+1)+' از '+Math.max(1,Math.ceil(this.table.rows.length/size))),next);
-    const status=el('p',message);status.setAttribute('role','status');
-    const history=el('details'),list=el('ol');
+    const status=el('p',message,'sheet-status');status.setAttribute('role','status');
+    const history=el('details',undefined,'sheet-history'),list=el('ol');
     history.append(el('summary','تاریخچه ویرایش سلول‌ها ('+this.log.length+')'));
     for(const entry of this.log.slice(-40)){
       const item=el('li'),code=el('code',entry.cell+' · '+entry.before+' → '+entry.after);

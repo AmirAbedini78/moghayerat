@@ -32,7 +32,9 @@ export function auditRows(record) {
 export function showAudit(record,mount,tools) {
   const box=el('section',undefined,'audit-log');
   box.append(el('h3','گزارش عملیات'),el('p',stamp.format(new Date(record.at)),'audit-time'),
-    el('strong',record.title),el('p',record.summary),el('p',record.files.join('، '),'audit-time'));
+    el('strong',record.title),el('p',record.summary));
+  if (record.files?.length) box.append(el('p',record.files.join('، '),'audit-time'));
+  else box.append(el('p','نام فایل و متن ردیف در این خلاصه ذخیره نشده است.','audit-time'));
   if (record.columns?.length) box.append(el('p',record.columns.join(' ← '),'audit-time'));
   const labels={rows:'ردیف ورودی',updated:'فرمول ثبت شد',review:'نیازمند بررسی',matched:'جفت تطبیق‌یافته',
     bankOpen:'باز بانک',bookOpen:'باز دفتر',errors:'خطای ورودی',manual:'تأیید دستی'};

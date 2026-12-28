@@ -86,8 +86,7 @@
 .bank-page .result-balance{display:flex;flex-wrap:wrap;gap:.45rem .9rem;border:1px solid #d5e4ec;background:#f2f7fb;padding:.6rem .8rem;border-radius:.7rem;margin-block:.6rem;color:#344a5c;font-size:.86rem}
 .bank-page .result-balance summary{color:#006762;font-weight:650;cursor:pointer}
 .bank-page .result-balance p{margin:.5rem 0 0}
-.bank-page #file-review{margin:.8rem 0;color:#315667}
-.bank-page #file-review summary{cursor:pointer}
+.bank-page #file-review{color:#315667}
 .bank-page .mapping-dialog{width:min(68rem,calc(100vw - 2rem));max-width:none;max-height:calc(100dvh - 2rem);margin:auto;box-sizing:border-box;padding:0;border:1px solid #c9dde5;border-radius:1.1rem;background:#f1f8fc;color:#092739;box-shadow:0 20px 70px #123b5460;overflow:auto;line-height:1.5}
 .mapping-dialog::backdrop{background:#102f4770}
 body:has(.mapping-dialog[open]){overflow:hidden}

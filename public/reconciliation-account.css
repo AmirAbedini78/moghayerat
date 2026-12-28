@@ -52,7 +52,44 @@
 .account-page{background:#f6f9fd}
 .account-page .account-shell{padding:1.4rem 0 2.4rem}
 .account-page .account-auth{margin-top:1rem}
+.account-progress{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,12rem) auto;gap:.7rem 1rem;align-items:center;margin-top:.85rem;padding:.85rem 1rem;border:1px solid #dce7f1;border-radius:.9rem;background:#f7fbff}
+.account-progress h3,.account-progress p{margin:.1rem 0}
+.account-progress p{color:#486078;font-size:.86rem;line-height:1.7}
+.progress-meter{height:.55rem;border-radius:99px;background:#e4eef3;overflow:hidden}
+.progress-meter span{display:block;height:100%;inline-size:0;background:linear-gradient(115deg,#00877e,#005a61)}
+.account-progress strong{color:#006359;font-size:1.05rem}
+.account-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.75rem 0 0;padding:0;list-style:none}
+.account-milestones li{padding:.7rem .75rem;border:1px solid #dce7f1;border-radius:.8rem;background:#fff}
+.account-milestones strong,.account-milestones span{display:block}
+.account-milestones span{margin-top:.2rem;color:#486078;font-size:.8rem;line-height:1.6}
+.account-milestones .is-done{border-color:#b7ddd6;background:#f3faf8}
+.report-list{display:grid;gap:.7rem}
+.report-card{padding:.85rem;border:1px solid #dce7f1;border-radius:.9rem;background:#fff}
+.report-card-head{display:flex;justify-content:space-between;gap:.6rem;align-items:start}
+.report-card h3{margin:0;font-size:1rem}
+.report-card time,.report-card>p{color:#486078;font-size:.82rem;line-height:1.7}
+.report-card-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin:.7rem 0}
+.report-card-stats div{padding:.45rem;border-radius:.65rem;background:#f4f8fb;text-align:center}
+.report-card-stats strong,.report-card-stats span{display:block}
+.report-card-stats span{color:#486078;font-size:.74rem}
+.report-card details{margin:.2rem 0 .6rem}
+.report-card details p,.report-card details code{display:block;margin:.35rem 0;color:#486078;font-size:.82rem;line-height:1.7}
+.audit-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.4rem;margin:.55rem 0}
+.audit-stats div{padding:.45rem;border-radius:.65rem;background:#f4f8fb;text-align:center}
+.audit-stats strong,.audit-stats span{display:block}
+@media(max-width:1024px){
+  .account-page .container,.bank-page #inline-account.account-dialog{width:min(100% - 1.2rem,58rem)}
+  .account-progress{grid-template-columns:1fr auto}
+  .account-page .top .bar{flex-wrap:wrap;gap:.45rem}
+  .account-page .top nav{display:flex;flex-wrap:wrap;gap:.35rem}
+}
 @media(max-width:760px){
-  .account-auth,.account-plans,.account-user-create,.account-user-card{grid-template-columns:1fr}
+  .account-auth,.account-plans,.account-user-create,.account-user-card,.account-milestones,.account-progress{grid-template-columns:1fr}
   .bank-page #inline-account .flow-dialog-body{padding:.75rem}
+  .bank-page #inline-account.account-dialog{width:calc(100vw - .6rem);max-height:calc(100dvh - .6rem)}
+  .account-surface .panel-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.2rem}
+  .account-surface .panel-tabs button{flex:none}
+  .report-card-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .report-card-head{flex-direction:column}
+  .account-toolbar{align-items:stretch}
 }

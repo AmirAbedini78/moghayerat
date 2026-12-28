@@ -1,6 +1,6 @@
 import {comparisonRows} from './reconciliation-comparison.mjs';
 import {applyModelReport, askContext, packSheet} from './reconciliation-model.mjs?v=model2';
-import {SheetEditor} from './sheet-editor.mjs?v=flow1';
+import {SheetEditor} from './sheet-editor.mjs?v=product3';
 import {latin,label,normalize,reconcile} from './engine.mjs';
 import {workbook} from './spreadsheet.mjs';
 import {formula} from './formula.mjs';
@@ -131,6 +131,8 @@ let exampleOnly=false;
 let sampleLoading=false;
 function setEditorSide(key){
   for(const name of mappingKeys){$(name+'-map').hidden=key!==name;$('edit-'+name).setAttribute('aria-pressed',String(key===name));}
+  const entry=files[key],meta=$('editor-file-meta');
+  if(meta)meta.textContent=entry?((key==='bank'?'صورت‌حساب بانک':'دفتر حسابداری')+' · '+entry.name+' · '+number.format(entry.rows.length)+' ردیف · '+entry.book.sheets[entry.sheet]):'';
 }
 function openFileEditor(){setEditorSide('bank');$('file-review').showModal();}
 let settingsSnapshot;
@@ -270,15 +272,7 @@ function mapping(key,entry) {
   const selectedRows=entry.rows.filter(r=>r.number>Number(entry.config.header));
   const model={name:entry.name,headers:entry.headers,rows:selectedRows.map(r=>r.cells.slice())};
   const mount=make('section',undefined,'flow-sheet-editor');root.prepend(mount);
-  const headerControl=index=>{
-    const field=make('select',undefined,'header-role');field.setAttribute('aria-label','نقش ستون '+(entry.headers[index]||number.format(index+1)));
-    const roles=rolesFor(c),assigned=roles.find(role=>+c[role]===index)??'';
-    for(const role of ['',...roles]){const opt=make('option',columnRoles[role]??'بدون نقش');opt.value=role;field.append(opt);}
-    field.value=assigned;
-    field.onchange=()=>{const role=field.value;for(const name of roles)if(+c[name]===index)c[name]='-1';if(role)c[role]=String(index);invalidate();mapping(key,entry);const f=root.querySelectorAll('.header-role')[index];f?.focus();};
-    return field;
-  };
-  new SheetEditor(model,mount,{headerControl,onChange:log=>{
+  new SheetEditor(model,mount,{onChange:log=>{
     model.rows.forEach((row,i)=>{selectedRows[i].cells=row.map(v=>v&&typeof v==='object'&&'expression' in v?v.value:v);});
     entry.editLog=log;
     invalidate();
@@ -582,11 +576,14 @@ function draw() {
       if(row)cell.addEventListener('click',choose);
       });
     }
+    const cards=make('div',undefined,'result-cards');
     let initial=null;
     for(const record of rows){
       const tr=body.insertRow();
+      const card=make('article',undefined,'result-card');
       const choose=()=>{
         body.querySelector('.selected-pair')?.classList.remove('selected-pair');tr.classList.add('selected-pair');
+        cards.querySelector('.is-selected')?.classList.remove('is-selected');card.classList.add('is-selected');
         reportSelection={record,why:statusText[record.kind],open:trigger=>details(record,trigger)};
         selectedText.textContent=record.kind==='amount'?'میزان اختلاف این ردیف: '+number.format(record.bank.amount<record.book.amount?record.book.amount-record.bank.amount:record.bank.amount-record.book.amount)+' ریال':statusText[record.kind];
         detailAction.disabled=false;
@@ -599,11 +596,30 @@ function draw() {
         (record.bank?'، ردیف بانک '+sourceRow(record.bank):'')+(record.book?'، ردیف دفتر '+sourceRow(record.book):''));
       if(record.bank&&record.book)middle.append(action);
       side(tr,record.book,'book',record.kind,choose);
+      const cardHead=make('div',undefined,'result-card-head');
+      const cardAction=button(statusText[record.kind],event=>{event.stopPropagation();choose();details(record,cardAction);},'sheet-status status-'+record.kind);
+      cardAction.setAttribute('aria-label',action.getAttribute('aria-label'));
+      cardAction.textContent='جزئیات';
+      cardHead.append(make('strong',statusText[record.kind]),cardAction);
+      card.append(cardHead);
+      for(const key of ['bank','book']){
+        const row=record[key],block=make('div',undefined,'result-card-side');
+        block.append(make('span',sides[key]));
+        if(!row) block.append(make('p','ردیف متناظر پیدا نشد'));
+        else {
+          block.append(make('p','ردیف '+sourceRow(row)+' · '+(row.message?'خطای خواندن':showDate(row))));
+          block.append(make('p',row.message||[row.description,row.ref].filter(Boolean).join(' · ')||'—'));
+          block.append(make('strong',row.message?'مبلغ قابل خواندن نیست':amountText(row)+' ریال'));
+        }
+        card.append(block);
+      }
+      card.addEventListener('click',choose);
+      cards.append(card);
       if(!initial||record.kind==='amount'&&!initial.amount)initial={choose,amount:record.kind==='amount'};
     }
     initial?.choose();
     scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label','مقایسهٔ ردیف‌های صورت‌حساب بانک و دفتر حسابداری');
-    scroller.append(table);
+    scroller.append(table,cards);
   }
   const data={
     differences:[null,[...comparison.differences].sort((a,b)=>Number(b.kind==='amount')-Number(a.kind==='amount')),null],
@@ -629,7 +645,9 @@ function draw() {
   const saveStatus=make('p',undefined,'result-selection');saveStatus.setAttribute('role','status');
   const saveSummary=button('ذخیرهٔ خلاصه در حساب',()=>{
     if(!bankAudit)return;
-    const record={title:'خلاصهٔ مغایرت‌گیری بانکی',summary:bankAudit.summary,at:bankAudit.at,stats:{...bankAudit.stats},files:[],columns:[]};
+    const stats=bankAudit.stats;
+    const summary=(bankAudit.summary+' تطبیق‌شده: '+stats.matched+'، باز در بانک: '+stats.bankOpen+'، باز در دفتر: '+stats.bookOpen+'، نیازمند بررسی: '+stats.review+'، خطای داده: '+stats.errors+'.').slice(0,1200);
+    const record={title:'خلاصهٔ مغایرت‌گیری بانکی',summary,at:bankAudit.at,stats:{...stats},files:[],columns:[]};
     saveSummary.disabled=true;
     document.dispatchEvent(new CustomEvent('reconciliation:save-audit',{detail:{record,reply:message=>{saveStatus.textContent=message;saveSummary.disabled=false;}}}));
   },'result-button');
@@ -640,16 +658,25 @@ function draw() {
   actions.append(primaryActions,selectedText,secondaryActions,saveStatus);
   if (rows.length && !headers) comparisonTable(scroller,rows.slice(page*PAGE,(page+1)*PAGE));
   else if (rows.length) {
-    const table=make('table'), row=table.createTHead().insertRow(), body=table.createTBody();
-    headers.forEach(title=>{const cell=make('th',title);cell.scope='col';row.append(cell);});
+    const table=make('table'), headRow=table.createTHead().insertRow(), body=table.createTBody();
+    const cards=make('div',undefined,'result-cards');
+    headers.forEach(title=>{const cell=make('th',title);cell.scope='col';headRow.append(cell);});
     rows.slice(page*PAGE,(page+1)*PAGE).forEach(record=>{
-      const row=body.insertRow();
+      const tableRow=body.insertRow();
       render(record).forEach(value=>{
-        const td=row.insertCell();
+        const td=tableRow.insertCell();
         if (value instanceof Node) td.append(value);else td.textContent=value;
       });
+      const card=make('article',undefined,'result-card');
+      render(record).forEach((value,index)=>{
+        const line=make('div',undefined,'result-card-side');
+        line.append(make('span',headers[index]));
+        if (value instanceof Node) line.append(value);else line.append(make('p',String(value)));
+        card.append(line);
+      });
+      cards.append(card);
     });
-    scroller.append(table);
+    scroller.append(table,cards);
   } else scroller.append(make('p','این بخش ردیفی ندارد.','message'));
   const notes=make('div',undefined,'field-note');
   if (result.notes) notes.append(make('p',result.notes));

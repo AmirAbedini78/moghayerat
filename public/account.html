@@ -7,7 +7,7 @@
 <title>حساب کاربری | میز حساب BCSRP</title>
 <link rel="canonical" href="https://moghayerat.bcsrp.ir/account.html">
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./reconciliation-account.css?v=account5">
+<link rel="stylesheet" href="./reconciliation-account.css?v=account7">
 <link rel="stylesheet" href="./page-nav.css">
 </head>
 <body class="account-page bank-page">
@@ -48,19 +48,25 @@
       <button id="logout" type="button" class="secondary">خروج</button>
     </div>
     <nav class="panel-tabs" aria-label="بخش‌های پنل">
-      <button type="button" data-panel="usage" aria-pressed="true">اشتراک و اعتبار</button>
+      <button type="button" data-panel="usage" aria-pressed="true">نمای حساب</button>
       <button type="button" data-panel="history" aria-pressed="false">گزارش‌های من</button>
       <button type="button" data-panel="connection" aria-pressed="false">مسیر اتصال</button>
       <button type="button" data-panel="models" hidden>مدل‌ها و کلیدها</button>
       <button type="button" data-panel="users" hidden>کاربران و توکن</button>
     </nav>
     <section class="account-panel" data-view="usage">
-      <div class="panel-heading"><div><h2>اشتراک و اعتبار</h2><p>وضعیت فعلی حساب.</p></div></div>
+      <div class="panel-heading"><div><h2>نمای حساب</h2><p>اعتبار، گزارش‌های ذخیره‌شده و نتیجهٔ آخرین خلاصه.</p></div></div>
       <div class="account-plans">
-        <section><p class="account-kicker">فعال</p><h3>حساب کاربری</h3><p>ذخیرهٔ خلاصهٔ گزارش و مسیر اتصال شخصی.</p></section>
-        <section><p class="account-kicker">اعتبار</p><h3 id="usage-credits">۰ توکن</h3><p>مدیر اعتبار را تنظیم می‌کند.</p></section>
-        <section><p class="account-kicker">رایگان</p><h3>تطبیق فایل</h3><p>مغایرت‌گیری اکسل جدا از اعتبار مدل است.</p></section>
+        <section><p class="account-kicker">اعتبار</p><h3 id="usage-credits">۰</h3><p>ماندهٔ اعتبار این حساب. خرید آنلاین فعال نیست.</p></section>
+        <section><p class="account-kicker">گزارش</p><h3 id="usage-reports">۰</h3><p>خلاصهٔ ذخیره‌شده، بدون متن ردیف و نام فایل.</p></section>
+        <section><p class="account-kicker">آخرین تطبیق</p><h3 id="usage-match">—</h3><p id="usage-match-copy">پس از ذخیرهٔ خلاصه محاسبه می‌شود.</p></section>
       </div>
+      <section class="account-progress" aria-labelledby="progress-title">
+        <div><p class="account-kicker">پیشرفت رسیدگی</p><h3 id="progress-title">هنوز گزارشی ذخیره نشده</h3><p id="progress-copy">بعد از ذخیرهٔ خلاصه، سهم ردیف‌های تطبیق‌شده اینجا می‌آید.</p></div>
+        <div class="progress-meter" aria-hidden="true"><span id="progress-bar"></span></div>
+        <strong id="progress-rate">۰٪</strong>
+      </section>
+      <ul class="account-milestones" id="account-milestones"></ul>
     </section>
     <section class="account-panel" id="connection-panel" data-view="connection" hidden>
       <h2>مسیر اتصال شخصی</h2>
@@ -100,8 +106,8 @@
       </div>
     </section>
     <section class="account-panel" data-view="history" hidden>
-      <h2>گزارش‌های من</h2>
-      <div id="history"></div>
+      <div class="panel-heading"><div><h2>گزارش‌های من</h2><p>هر کارت شمارش تطبیق، ردیف باز و موارد بررسی را نشان می‌دهد. متن فایل ذخیره نمی‌شود.</p></div></div>
+      <div id="history" class="report-list"></div>
       <button id="history-more" type="button" class="secondary" hidden>گزارش‌های قدیمی‌تر</button>
     </section>
     <section class="account-panel" id="users-panel" data-view="users" hidden>
@@ -117,6 +123,6 @@
     </section>
   </section>
 </main>
-<script type="module" src="./v6-workspace/account.mjs?v=account4"></script>
+<script type="module" src="./v6-workspace/account.mjs?v=account6"></script>
 </body>
 </html>

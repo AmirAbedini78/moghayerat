@@ -1,4 +1,4 @@
-import {json,el,showAudit,exportLog} from './audit.mjs';
+import {json,el,exportLog} from './audit.mjs';
 export function mountAccount(root) {
 const $=id=>root.querySelector('#'+id);
 let loading;
@@ -8,21 +8,77 @@ const adminForm=$('provider-settings');
 const api=(action,data)=>json('./account.php?action='+action,data);
 let session,next,settings;
 let serviceEnabled=false;
+let reports=[],reportTotal=0;
 const fa=new Intl.NumberFormat('fa-IR');
+const stamp=new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'});
+function reportScore(stats={}) {
+  const matched=Number(stats.matched)||0;
+  const open=(Number(stats.bankOpen)||0)+(Number(stats.bookOpen)||0)+(Number(stats.review)||0);
+  const total=matched+open;
+  return {matched,open,total,rate:total?Math.round(matched*100/total):0,errors:Number(stats.errors)||0,bankOpen:Number(stats.bankOpen)||0,bookOpen:Number(stats.bookOpen)||0,review:Number(stats.review)||0};
+}
+function renderOverview() {
+  const latest=reports[0];
+  const score=latest?reportScore(latest.stats):null;
+  if($('usage-reports')) $('usage-reports').textContent=fa.format(reportTotal);
+  if($('usage-match')) $('usage-match').textContent=score?fa.format(score.rate)+'٪':'—';
+  if($('usage-match-copy')) $('usage-match-copy').textContent=score?fa.format(score.matched)+' تطبیق از '+fa.format(score.total)+' ردیف قابل شمارش':'پس از ذخیرهٔ خلاصه محاسبه می‌شود.';
+  if($('progress-title')) $('progress-title').textContent=score?'آخرین خلاصهٔ ذخیره‌شده':'هنوز گزارشی ذخیره نشده';
+  if($('progress-copy')) $('progress-copy').textContent=score?'تطبیق‌شده '+fa.format(score.matched)+' · باز بانک '+fa.format(score.bankOpen)+' · باز دفتر '+fa.format(score.bookOpen)+' · بررسی '+fa.format(score.review)+' · خطا '+fa.format(score.errors):'بعد از ذخیرهٔ خلاصه، سهم ردیف‌های تطبیق‌شده اینجا می‌آید.';
+  if($('progress-rate')) $('progress-rate').textContent=fa.format(score?.rate||0)+'٪';
+  if($('progress-bar')) $('progress-bar').style.inlineSize=(score?.rate||0)+'%';
+  const milestones=$('account-milestones');
+  if(!milestones) return;
+  const items=[
+    ['شروع میز',reportTotal>=1,'اولین خلاصه در حساب ذخیره شد.'],
+    ['پیگیری منظم',reportTotal>=5,fa.format(reportTotal)+' گزارش ذخیره‌شده.'],
+    ['تطبیق روشن',!!score&&score.rate>=80&&score.errors===0,'آخرین گزارش دست‌کم ۸۰٪ تطبیق دارد و خطای داده ندارد.']
+  ];
+  milestones.replaceChildren(...items.map(([title,done,copy])=>{
+    const item=el('li',undefined,done?'is-done':'');
+    item.append(el('strong',title),el('span',done?copy:'هنوز باز نشده'));
+    return item;
+  }));
+}
+function renderReports() {
+  const root=$('history');
+  root.replaceChildren();
+  for(const record of reports) {
+    const score=reportScore(record.stats);
+    const card=el('article',undefined,'report-card');
+    const head=el('div',undefined,'report-card-head');
+    head.append(el('h3',record.title||'خلاصهٔ مغایرت‌گیری'),el('time',stamp.format(new Date(record.at))));
+    const stats=el('div',undefined,'report-card-stats');
+    [['تطبیق',score.matched],['باز بانک',score.bankOpen],['باز دفتر',score.bookOpen],['بررسی',score.review],['خطا',score.errors]].forEach(([label,value])=>{
+      const item=el('div');item.append(el('strong',fa.format(value)),el('span',label));stats.append(item);
+    });
+    const detail=el('details');
+    detail.append(el('summary','روش و شمارش کامل'));
+    const method=el('p',record.summary||'خلاصهٔ شمارش این عملیات.');
+    const extra=el('div',undefined,'report-card-stats');
+    const labels={rows:'ردیف ورودی',updated:'فرمول ثبت‌شده',manual:'تأیید دستی'};
+    for(const [key,label] of Object.entries(labels)){
+      if(record.stats?.[key]==null) continue;
+      const item=el('div');item.append(el('strong',fa.format(Number(record.stats[key])||0)),el('span',label));extra.append(item);
+    }
+    detail.append(method,el('p','نام فایل و متن ردیف در حساب ذخیره نشده است.'));
+    if(extra.children.length) detail.append(extra);
+    if(record.formula){const code=el('code',record.formula);code.dir='ltr';detail.append(code);}
+    if(record.shortcut) detail.append(el('p',record.shortcut));
+    const button=el('button','دانلود خلاصه','secondary');
+    button.type='button';button.onclick=()=>exportLog(record);
+    card.append(head,el('p',record.summary||'خلاصهٔ شمارش این عملیات.'),stats,detail,button);
+    root.append(card);
+  }
+  if(!reports.length) root.append(el('p','هنوز گزارشی در این حساب ذخیره نشده است. بعد از نتیجه، «ذخیرهٔ خلاصه در حساب» را بزنید.'));
+}
 async function history(before) {
   const data=await api('history'+(before?'&before='+before:''));
-  const root=$('history');
-  if (!before) root.replaceChildren();
-  for(const record of data.items) {
-    const item=el('details');
-    item.append(el('summary',record.title+' · '+record.files.join('، ')));
-    showAudit(record,item,false);
-    const button=el('button','دانلود لاگ JSON','secondary');
-    button.type='button';button.onclick=()=>exportLog(record);
-    item.append(button);
-    root.append(item);
-  }
-  if (!root.children.length) root.append(el('p','هنوز گزارشی در این حساب ذخیره نشده است.'));
+  if(!before) reports=[];
+  reports.push(...(data.items||[]));
+  reportTotal=Number.isInteger(data.total)?data.total:reports.length;
+  renderReports();
+  renderOverview();
   next=data.next;
   $('history-more').hidden=!next;
 }
@@ -84,7 +140,7 @@ $('auth-register-tab')&&($('auth-register-tab').onclick=()=>setAuthMode(true));
 function renderCredits() {
   const credits=session?.user?.credits??0;
   if($('account-credits')) $('account-credits').textContent='اعتبار: '+fa.format(credits);
-  if($('usage-credits')) $('usage-credits').textContent=fa.format(credits)+' توکن';
+  if($('usage-credits')) $('usage-credits').textContent=fa.format(credits);
 }
 async function init() {
   session=await api('session');
@@ -101,7 +157,7 @@ async function init() {
   renderCredits();
   $('admin-panel').hidden=!session.admin;
   if($('users-panel')) $('users-panel').hidden=!session.admin;
-  switchPanel(session.admin?'models':'usage');
+  switchPanel('usage');
   if (session.admin) {
     {const info=await api('admin');settings=info.providers;serviceEnabled=info.enabled;renderService();renderServiceConnection(info.service_connection);}
     showProvider();
@@ -122,7 +178,7 @@ auth.onsubmit=async event=>{
   } catch(error){report(error);}
 };
 $('logout').onclick=async()=>{
-  try {await api('logout',{csrf:session.csrf});$('history').replaceChildren();await init();}
+  try {await api('logout',{csrf:session.csrf});reports=[];reportTotal=0;$('history').replaceChildren();await init();}
   catch(error){report(error);}
 };
 $('history-more').onclick=()=>history(next).catch(report);

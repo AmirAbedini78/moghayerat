@@ -1,4 +1,4 @@
-import {mountAccount} from './v6-workspace/account.mjs?v=account4';
+import {mountAccount} from './v6-workspace/account.mjs?v=account6';
 const account=document.getElementById('inline-account');
 const trigger=document.getElementById('inline-account-open');
 if(account&&trigger){

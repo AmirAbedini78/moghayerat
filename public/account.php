@@ -89,8 +89,10 @@ try {
         $rows=$stmt->fetchAll(PDO::FETCH_ASSOC);
         $more=count($rows)>30;
         $rows=array_slice($rows,0,30);
+        $count=$db->prepare('SELECT COUNT(*) FROM operations WHERE user_id=?');
+        $count->execute([$user['id']]);
         result(['items'=>array_map(static fn($r)=>json_decode($r['payload'],true,8,JSON_THROW_ON_ERROR),$rows),
-            'next'=>$more ? (int)end($rows)['id'] : null]);
+            'next'=>$more ? (int)end($rows)['id'] : null,'total'=>(int)$count->fetchColumn()]);
     }
     if ($method==='GET' && $action==='admin') {
         if (!$isAdmin) fail('دسترسی مدیر لازم است.',403);
