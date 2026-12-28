@@ -12,6 +12,9 @@ export class SheetEditor {
     this.table=table;this.mount=mount;this.onChange=onChange;this.reference=reference;
     this.undoStack=[];this.redoStack=[];this.log=[];this.page=0;this.selection=null;
     this.headerControl=headerControl;
+    this.phone=matchMedia('(max-width:1024px)');
+    this.onPhone=()=>{if(this.mount.isConnected)this.render();};
+    this.phone.addEventListener('change',this.onPhone);
     this.render();
   }
   raw(value) {return value instanceof ExcelFormula?'='+value.expression:String(value??'');}
@@ -77,34 +80,56 @@ export class SheetEditor {
     const historyButtons=el('div',undefined,'sheet-history-actions');
     historyButtons.append(undo,redo);
     toolbar.append(historyButtons,address,formula);
-    const wrap=el('div',undefined,'table-wrap'),grid=el('table');
-    grid.setAttribute('aria-label','ویرایشگر '+this.table.name);
-    const header=grid.createTHead().insertRow();
-    header.append(el('th','ردیف'));
-    this.table.headers.forEach((name,c)=>{const cell=el('th',columnName(c)+' · '+name);cell.scope='col';const control=this.headerControl?.(c);if(control)cell.append(control);header.append(cell);});
-    const body=grid.createTBody(),size=40;
-    this.table.rows.slice(this.page*size,(this.page+1)*size).forEach((row,offset)=>{
-      const r=this.page*size+offset,tr=body.insertRow();
-      tr.append(el('th',String(r+2)));
-      this.table.headers.forEach((_,c)=>{
-        const td=tr.insertCell(),input=el('input');
-        const original=row[c];
-        input.value=original instanceof ExcelFormula?String(original.value):String(original??'');
-        input.setAttribute('aria-label',columnName(c)+(r+2));
-        if(original instanceof ExcelFormula)input.className='formula-cell';
-        input.onfocus=()=>{
-          this.selection=[r,c];address.textContent=columnName(c)+(r+2);
-          formula.disabled=false;formula.value=this.raw(this.table.rows[r][c]);
-        };
-        input.onchange=()=>this.commit(r,c,input.value);
-        input.onkeydown=event=>{
-          if(event.key==='F2'){event.preventDefault();formula.focus();}
-          if(event.key==='Enter'){event.preventDefault();input.onchange=null;this.commit(r,c,input.value);input.blur();}
-        };
-        td.append(input);
+    const size=40;
+    const bind=(input,r,c,original)=>{
+      input.value=original instanceof ExcelFormula?String(original.value):String(original??'');
+      input.setAttribute('aria-label',columnName(c)+(r+2));
+      if(original instanceof ExcelFormula)input.className='formula-cell';
+      input.onfocus=()=>{
+        this.selection=[r,c];address.textContent=columnName(c)+(r+2);
+        formula.disabled=false;formula.value=this.raw(this.table.rows[r][c]);
+      };
+      input.onchange=()=>this.commit(r,c,input.value);
+      input.onkeydown=event=>{
+        if(event.key==='F2'){event.preventDefault();formula.focus();}
+        if(event.key==='Enter'){event.preventDefault();input.onchange=null;this.commit(r,c,input.value);input.blur();}
+      };
+    };
+    let surface;
+    if(this.phone.matches){
+      surface=el('div',undefined,'sheet-rows');
+      surface.setAttribute('aria-label','ویرایشگر '+this.table.name);
+      this.table.rows.slice(this.page*size,(this.page+1)*size).forEach((row,offset)=>{
+        const r=this.page*size+offset,card=el('article',undefined,'sheet-row');
+        card.append(el('strong','ردیف '+(r+2)));
+        this.table.headers.forEach((name,c)=>{
+          const field=el('label',undefined,'sheet-row-field');
+          const input=el('input');
+          bind(input,r,c,row[c]);
+          field.append(el('span',name||('ستون '+(c+1))),input);
+          card.append(field);
+        });
+        surface.append(card);
       });
-    });
-    wrap.append(grid);
+    } else {
+      const wrap=el('div',undefined,'table-wrap'),grid=el('table');
+      grid.setAttribute('aria-label','ویرایشگر '+this.table.name);
+      const header=grid.createTHead().insertRow();
+      header.append(el('th','ردیف'));
+      this.table.headers.forEach((name,c)=>{const cell=el('th',columnName(c)+' · '+name);cell.scope='col';const control=this.headerControl?.(c);if(control)cell.append(control);header.append(cell);});
+      const body=grid.createTBody();
+      this.table.rows.slice(this.page*size,(this.page+1)*size).forEach((row,offset)=>{
+        const r=this.page*size+offset,tr=body.insertRow();
+        tr.append(el('th',String(r+2)));
+        this.table.headers.forEach((_,c)=>{
+          const td=tr.insertCell(),input=el('input');
+          bind(input,r,c,row[c]);
+          td.append(input);
+        });
+      });
+      wrap.append(grid);
+      surface=wrap;
+    }
     const navigation=el('div',undefined,'sheet-pager');
     const prev=el('button','صفحه قبل','secondary'),next=el('button','صفحه بعد','secondary');
     prev.type=next.type='button';prev.disabled=this.page===0;next.disabled=(this.page+1)*size>=this.table.rows.length;
@@ -118,6 +143,6 @@ export class SheetEditor {
       code.dir='ltr';item.append(code);list.append(item);
     }
     history.append(list);
-    root.append(toolbar,wrap,navigation,status,history);this.mount.replaceChildren(root);
+    root.append(toolbar,surface,navigation,status,history);this.mount.replaceChildren(root);
   }
 }

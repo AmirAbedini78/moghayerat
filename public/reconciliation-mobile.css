@@ -1,0 +1,197 @@
+/* Desktop keeps the existing result toolbar. Phone and tablet get an app layout. */
+.bank-page .result-more{margin:0;border:0;padding:0;background:none}
+.bank-page .result-more>summary{display:none}
+.bank-page .result-more .flow-header-actions{display:flex}
+.bank-page .map-side{display:none}
+
+@media (max-width:1024px){
+  .bank-page .container{width:min(100% - 1.25rem,52rem)}
+  .bank-page .flow-nav .flow-breadcrumb{display:none}
+  .bank-page .bank-intro{padding-block:.9rem .7rem;gap:.7rem}
+  .bank-page .bank-copy{text-align:start}
+  .bank-page .bank-copy h1{font-size:1.55rem;line-height:1.35;margin:.1rem 0}
+  .bank-page .bank-copy p{font-size:.92rem}
+  .bank-page #workspace{padding:.85rem}
+  .bank-page #workspace .drop,
+  .bank-page #workspace .drop[data-side=book]{min-height:8.4rem}
+  .bank-page #results{border-radius:.9rem;scroll-margin-top:4.2rem}
+  .bank-page #results .result-top{display:grid;grid-template-columns:1fr;gap:.55rem}
+  .bank-page .result-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:2.7rem;padding:.4rem .8rem;border:1px solid #c5d5e6;border-radius:.75rem;background:#fff;color:#006359;font-weight:750;cursor:pointer}
+  .bank-page .result-more>summary::after{content:'⌄';color:#4d6578}
+  .bank-page .result-more[open]>summary::after{content:'⌃'}
+  .bank-page .result-more .flow-header-actions{display:none;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.45rem}
+  .bank-page .result-more[open] .flow-header-actions{display:grid}
+  .bank-page #results .flow-header-actions :is(.result-button,.secondary){width:100%;flex:none;white-space:normal}
+  .bank-page #results .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.55rem 0}
+  .bank-page #results .metric{display:grid;justify-items:center;gap:.05rem;padding:.5rem .25rem;border:1px solid #d5e4ec;border-radius:.75rem;background:#f7fbfd}
+  .bank-page #results .metric+.metric::before{content:none}
+  .bank-page #results .metric strong{font-size:1.08rem}
+  .bank-page #results .metric span{font-size:.74rem}
+  .bank-page #results .result-mismatch-count{background:#fff6e8;border-color:#f0d7b0}
+  .bank-page #results .result-control-row{margin:.45rem 0 .7rem}
+  .bank-page #results .result-control-row .filters{display:flex;flex-wrap:nowrap;gap:.35rem;overflow-x:auto;max-width:100%;padding:.1rem .1rem .25rem;scrollbar-width:none;scroll-snap-type:x proximity}
+  .bank-page #results .result-control-row .filters::-webkit-scrollbar{display:none}
+  .bank-page #results .result-control-row .filters button{flex:none;white-space:nowrap;scroll-snap-align:start;min-height:2.45rem}
+  .bank-page #results .result-card{padding:.8rem;display:grid;gap:.45rem}
+  .bank-page #results .result-card-head{margin:0}
+  .bank-page #results .result-card-side{display:grid;gap:.12rem;padding:.6rem .65rem}
+  .bank-page #results .result-card-side span{grid-column:auto}
+  .bank-page #results .result-card-side p{margin:0;font-size:.84rem;line-height:1.55}
+  .bank-page #results .result-card-side strong{margin:.1rem 0 0;text-align:start;white-space:normal;font-size:1.02rem}
+  .bank-page #results .result-actions{
+    position:fixed;inset-inline:0;bottom:0;z-index:22;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:.4rem .45rem;margin:0;padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom));
+    border:0;border-block-start:1px solid #d5e4ec;border-radius:1rem 1rem 0 0;background:#fff;box-shadow:0 -8px 24px #12344714
+  }
+  .bank-page #results .result-actions>.result-selection{grid-column:1/-1;order:-1;text-align:center;font-size:.76rem}
+  .bank-page #results .result-save-status:empty{display:none}
+  .bank-page #results .result-action-group{display:contents}
+  .bank-page #results .result-action-group .result-button{width:100%;min-height:2.65rem;white-space:normal}
+  .bank-page #results{padding-bottom:12.2rem}
+  .bank-page .assistant-launch{inset-inline:.7rem;width:auto;justify-content:center;border-radius:.8rem;min-height:2.7rem;inset-block-end:calc(8.85rem + env(safe-area-inset-bottom))}
+  .bank-page #results .result-control-row .filters button{padding:.32rem .46rem;font-size:.78rem}
+  .bank-page #result-assistant[open]{inset-inline:0;inset-block-end:0;width:100%;max-height:min(78dvh,36rem);border-radius:1rem 1rem 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .bank-page .row-detail{width:100vw;border-radius:0;padding:1rem .9rem calc(1rem + env(safe-area-inset-bottom))}
+  .bank-page dialog.flow-dialog,
+  .bank-page dialog.flow-dialog.flow-wide,
+  .bank-page dialog.editor-dialog,
+  .bank-page #inline-account.account-dialog,
+  .bank-page .mapping-dialog{
+    inset:0;width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0
+  }
+  .bank-page dialog.flow-dialog[open],
+  .bank-page dialog.editor-dialog[open],
+  .bank-page .mapping-dialog[open],
+  .bank-page #file-review{margin:0;padding:0;border:0;border-radius:0}
+  .bank-page dialog.flow-dialog:not([open]),
+  .bank-page dialog.editor-dialog:not([open]),
+  .bank-page .mapping-dialog:not([open]){display:none}
+  .bank-page dialog.editor-dialog[open],
+  .bank-page .mapping-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+  .bank-page .mapping-dialog #map-body{flex:1;min-height:0;overflow:auto;margin-inline:.75rem}
+  .bank-page .map-footer{position:sticky;bottom:0;padding-bottom:calc(.7rem + env(safe-area-inset-bottom))}
+  .bank-page .editor-dialog .flow-dialog-body{overflow:hidden}
+  .bank-page .sheet-rows{display:flex;flex-direction:column;gap:.55rem;flex:1;min-height:0;overflow:auto;padding-bottom:.3rem}
+  .bank-page .sheet-row{display:grid;gap:.4rem;padding:.7rem;border:1px solid #d5e4ec;border-radius:.8rem;background:#fff}
+  .bank-page .sheet-row>strong{color:#006359;font-size:.82rem}
+  .bank-page .sheet-row-field{display:grid;gap:.2rem;margin:0;color:#345064;font-size:.76rem;font-weight:700}
+  .bank-page .sheet-row-field input{width:100%;min-height:2.6rem;margin:0;border:1px solid #c5d5e6;border-radius:.6rem;padding:.45rem .6rem;font:inherit;background:#fff;box-sizing:border-box}
+  .bank-page .editor-scroll-hint{display:none}
+  .bank-page .editor-dialog .flow-sheet-editor{flex:1;min-height:0;padding:.55rem}
+  .bank-page .editor-dialog .flow-dialog-footer{flex:none}
+  .bank-page .account-page .account-shell{padding-bottom:1.5rem}
+  .bank-page:has(#results:not([hidden])) .workspace{margin:0}
+}
+
+@media (min-width:761px) and (max-width:1024px){
+  .bank-page .top{position:sticky;top:0;z-index:25;background:#fff}
+  .bank-page .flow-nav{margin:.55rem 0 .2rem}
+  .bank-page .bank-intro{padding-block:.75rem .6rem}
+  .bank-page #workspace .uploads{gap:.7rem}
+  .bank-page #results{margin-top:.4rem}
+  .bank-page .sheet-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bank-page .sheet-row>strong{grid-column:1/-1}
+  .bank-page #results .result-card:has(.result-card-head){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bank-page #results .result-card-head{grid-column:1/-1}
+  .bank-page .account-auth{grid-template-columns:1fr 1fr}
+}
+
+@media (max-width:760px){
+  .bank-page{background:#f4f8fb}
+  .bank-page .top{position:sticky;top:0;z-index:25;background:#fff;box-shadow:0 1px 0 #e3eef3}
+  .bank-page .top .bar{min-height:3.15rem;padding-block:.3rem}
+  .bank-page .top nav{display:none}
+  .bank-page .top #help-open{margin-inline-start:auto;min-height:2.2rem}
+  .bank-page .top .account-link{margin-inline-start:.15rem;min-height:2.2rem}
+  .bank-page .flow-nav{margin:.4rem 0 .1rem;padding:0;border:0;background:none}
+  .bank-page .flow-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;width:100%}
+  .bank-page .flow-steps li{display:block}
+  .bank-page .flow-steps li+li::before{display:none}
+  .bank-page .flow-steps button{width:100%;min-height:2.25rem;justify-content:center;border:1px solid #d5e4ec;border-radius:.7rem;background:#fff;font-size:.78rem}
+  .bank-page .flow-steps b{display:none}
+  .bank-page .flow-steps button[aria-current=step]{background:#006b64;border-color:#006b64;color:#fff}
+  .bank-page .bank-intro{display:grid;padding:.45rem 0 1rem;gap:.5rem}
+  .bank-page .bank-copy h1{margin:0;font-size:1.18rem;line-height:1.45}
+  .bank-page .bank-copy h1 br,
+  .bank-page .bank-copy p,
+  .bank-page .local-note{display:none}
+  .bank-page #workspace{padding:.7rem;border-radius:.9rem}
+  .bank-page #workspace .uploads{grid-template-columns:1fr;gap:.45rem}
+  .bank-page #workspace .drop,
+  .bank-page #workspace .drop[data-side=book]{
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon title" "icon status";
+    justify-items:start;align-items:center;gap:.08rem .7rem;min-height:4.35rem;padding:.7rem .75rem;text-align:start;border-style:solid
+  }
+  .bank-page #workspace .drop .file-symbol{grid-area:icon;width:2.4rem;height:2.4rem}
+  .bank-page #workspace .drop .source-format{display:none}
+  .bank-page #workspace .drop strong{grid-area:title;font-size:.95rem;text-align:start;line-height:1.4}
+  .bank-page #workspace .drop small{grid-area:status;justify-self:start;margin:0}
+  .bank-page .file-ready{grid-template-columns:1fr;margin-top:.5rem}
+  .bank-page .model-consent{align-items:flex-start;margin:.55rem 0;padding:.65rem .7rem;font-size:.8rem;line-height:1.65}
+  .bank-page .model-consent input{margin-top:.2rem;width:1.1rem;height:1.1rem;flex:none}
+  .bank-page #match-form{display:block}
+  .bank-page #workspace #run{
+    position:fixed;inset-inline:.7rem;bottom:calc(.65rem + env(safe-area-inset-bottom));z-index:24;
+    width:auto;margin:0;min-height:3.05rem;box-shadow:0 10px 24px #0d3b3a33
+  }
+  .bank-page .upload-actions{grid-template-columns:1fr;width:100%;margin-top:.35rem;gap:.15rem}
+  .bank-page .upload-actions :is(.map-open,.demo-link,.flow-link){justify-content:flex-start;min-height:2.55rem;padding-inline:.15rem;border:0;background:transparent;color:#006962;font-size:.86rem;text-align:start}
+  .bank-page:has(#upload-view:not([hidden])){padding-bottom:5.2rem}
+  .bank-page:has(#upload-view:not([hidden])) footer{padding-bottom:4.6rem}
+  .bank-page #upload-view{min-height:calc(100dvh - 7.2rem)}
+  .bank-page:has(#results:not([hidden])) :is(.flow-nav,.seo-guide,.seo-faq){display:none}
+  .bank-page:has(#results:not([hidden]))>footer{display:none}
+  .bank-page #results{border:0;border-radius:0;padding:.55rem .7rem 12.4rem;box-shadow:none;background:transparent;scroll-margin-top:3.6rem}
+  .bank-page #results .report-kicker{display:none}
+  .bank-page #results .result-top{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem}
+  .bank-page #results .report-heading h2{font-size:1.12rem;border:0;padding:0}
+  .bank-page .result-more>summary{min-height:2.35rem;padding:.25rem .6rem;font-size:.82rem}
+  .bank-page #results .metric{padding:.38rem .2rem}
+  .bank-page #results .result-card{padding:.62rem}
+  .bank-page #results .result-card-side{padding:.48rem .55rem}
+  .bank-page #results .result-balance{margin:.4rem 0;font-size:.78rem}
+  .bank-page .flow-dialog-head,.bank-page .flow-dialog-body,.bank-page .flow-dialog-footer{padding-inline:.8rem}
+  .bank-page .flow-dialog-head{padding-top:calc(.7rem + env(safe-area-inset-top))}
+  .bank-page .flow-dialog-footer{padding-bottom:calc(.7rem + env(safe-area-inset-bottom))}
+  .bank-page .editor-note{display:none}
+  .bank-page .editor-file-meta{font-size:.76rem}
+  .bank-page .sheet-toolbar{grid-template-columns:auto minmax(0,1fr)}
+  .bank-page .sheet-address{display:none}
+  .bank-page .sheet-formula{grid-column:1/-1}
+  .bank-page .map-headings{display:none}
+  .bank-page .map-grid{padding:.35rem;gap:.45rem;background:transparent;border:0}
+  .bank-page .map-pair{grid-template-columns:1fr;gap:.4rem;padding:.65rem;border:1px solid #d5e4ec;border-radius:.8rem;background:#fff}
+  .bank-page .map-connector{order:-1;display:flex;justify-content:flex-start;min-height:0;margin:0}
+  .bank-page .map-connector::before,.bank-page .map-connector::after{display:none}
+  .bank-page .map-tag{background:none;padding:0;color:#102b40;font-size:.92rem;font-weight:800}
+  .bank-page .map-connector .map-tag::after{content:none}
+  .bank-page .map-side{display:block;margin:0 0 .2rem;color:#006359;font-size:.74rem;font-weight:750}
+  .bank-page .mapping-dialog .map-choice select{min-height:2.7rem;font-size:.92rem}
+  .bank-page .map-heading{padding:.65rem .8rem .3rem}
+  .bank-page .map-heading h2{font-size:1.15rem}
+  .bank-page .map-heading p,.bank-page .map-eyebrow{font-size:.8rem}
+  .bank-page .map-sheet thead select{min-height:2.3rem;font-size:.82rem}
+  .bank-page #inline-account .flow-dialog-body{padding:.75rem .75rem calc(.9rem + env(safe-area-inset-bottom))}
+  .bank-page .account-auth{grid-template-columns:1fr;gap:.7rem}
+  .bank-page .account-auth-copy{padding:.85rem}
+  .bank-page .account-auth-actions .primary,.bank-page .account-auth-actions .secondary{width:100%}
+  .bank-page .account-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem}
+  .bank-page .account-toolbar #logout{grid-column:1/-1}
+  .bank-page .account-plans,.bank-page .account-milestones,.bank-page .account-progress{grid-template-columns:1fr}
+  .bank-page .report-card-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bank-page .seo-guide,.bank-page .seo-faq{margin-top:.8rem;padding:.85rem}
+  .account-page .top{position:sticky;top:0;z-index:20;background:#fff}
+  .account-page .top .bar{min-height:3.15rem}
+  .account-page .top nav,.account-page .page-breadcrumb{display:none}
+  .account-page .container{width:calc(100% - 1.1rem)}
+  .account-page .account-intro{margin:.7rem 0 .4rem}
+  .account-page .account-intro h1{font-size:1.35rem;margin:.1rem 0}
+  .account-page .account-intro .account-kicker{display:none}
+  .account-page .account-auth-actions .primary{width:100%}
+}
+@media (max-width:380px){
+  .bank-page #results .result-card{gap:.28rem;padding:.48rem}
+  .bank-page #results .result-card-side{padding:.38rem .48rem}
+  .bank-page #results .result-card-side p{font-size:.8rem}
+  .bank-page .assistant-launch{min-height:2.4rem;inset-block-end:calc(8.7rem + env(safe-area-inset-bottom))}
+}

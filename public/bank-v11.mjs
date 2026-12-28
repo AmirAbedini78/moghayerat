@@ -1,6 +1,6 @@
 import {comparisonRows} from './reconciliation-comparison.mjs';
 import {applyModelReport, askContext, packSheet} from './reconciliation-model.mjs?v=model2';
-import {SheetEditor} from './sheet-editor.mjs?v=product3';
+import {SheetEditor} from './sheet-editor.mjs?v=mobile4';
 import {latin,label,normalize,reconcile} from './engine.mjs';
 import {workbook} from './spreadsheet.mjs';
 import {formula} from './formula.mjs';
@@ -164,6 +164,7 @@ function changeDraft(key,role,value){
 function pairSelect(key,role){
   const c=columnDraft[key],wrap=make('label',undefined,'map-choice');
   const field=make('select');
+  wrap.append(make('span',mappingSources[key],'map-side'));
   field.setAttribute('aria-label',mappingSources[key]+'، '+columnRoles[role]);
   field.dataset.side=key;field.dataset.role=role;
   field.add(new Option('بدون انتخاب','-1'));
@@ -473,7 +474,10 @@ function draw() {
   headerActions.append(button('تغییر فایل‌ها',openUploads,'result-button'),download,
     button('اصلاح ستون‌ها',()=>showColumnEditor(),'result-button'),
     button('تنظیمات تطبیق',openMatchOptions,'result-button'));
-  header.append(title,headerActions);
+  const more=make('details',undefined,'result-more');
+  more.open=window.innerWidth>1024;
+  more.append(make('summary','کارهای نتیجه'),headerActions);
+  header.append(title,more);
   if (manual.size) header.append(button('پاک کردن تأییدهای دستی',()=>{manual.clear();calculate();root.focus();}));
   const metrics=make('div',undefined,'metrics');
   const errors=current.bank.errors.length+current.book.errors.length;
@@ -642,7 +646,7 @@ function draw() {
   const actions=make('div',undefined,'result-actions');
   const fileEdit=button('ویرایش جدول',openFileEditor,'result-button');
   const reportTools=button('اطلاعات پردازش',()=>$('report-tools').showModal(),'result-button');reportTools.id='report-tools-open';
-  const saveStatus=make('p',undefined,'result-selection');saveStatus.setAttribute('role','status');
+  const saveStatus=make('p',undefined,'result-selection result-save-status');saveStatus.setAttribute('role','status');
   const saveSummary=button('ذخیرهٔ خلاصه در حساب',()=>{
     if(!bankAudit)return;
     const stats=bankAudit.stats;

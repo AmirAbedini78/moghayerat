@@ -100,7 +100,7 @@
 .bank-page #results .paired-sheet .selected-pair .sheet-data.amount-gap{background:#ffefc9;color:#854b09}
 .bank-page #results .paired-sheet button.sheet-inline-status{border:1px solid #efd1a0;cursor:pointer;min-height:1.55rem;font-family:inherit}
 .bank-page #results .paired-sheet button.sheet-inline-status:hover{border-color:#a86108}
-@media(max-width:700px){
+@media(max-width:1024px){
   .bank-page #results{padding:.75rem}
   .bank-page #results .result-balance>details{margin-inline-start:0}
   .bank-page #results .table-scroll-hint{display:none}
