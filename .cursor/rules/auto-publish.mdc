@@ -1,0 +1,15 @@
+---
+description: Commit, push, and deploy finished Moghayerat work automatically
+alwaysApply: true
+---
+
+# انتشار خودکار
+
+بعد از هر تغییر تمام‌شده در این پروژه، بدون پرسیدن دوباره:
+
+1. تغییرات مربوط را کامیت کن. `designs/` را فقط وقتی کاربر خواست وارد کامیت کن.
+2. `ux/staging` را پوش کن، `main` را fast-forward کن، و هر دو را پوش کن.
+3. روی میزبان واقعی `https://moghayerat.bcsrp.ir/` دیپلوی کن.
+4. همان صفحه را روی دامنهٔ واقعی بررسی کن.
+
+اسرار، دیتابیس، `config.php`، `admin-local.php`، `master.key`، sqlite و sing-box را دست نزن و چاپ نکن.

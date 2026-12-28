@@ -315,6 +315,7 @@ async function load(key,file) {
   if(!sampleLoading)exampleOnly=false;
   const filename=$(key+'-filename');
   if(filename) filename.textContent=file?.name||(key==='bank'?'انتخاب فایل بانک':'انتخاب فایل دفتر');
+  filename?.closest('.drop')?.classList.toggle('is-filled',!!file?.name);
   const ticket=Symbol();
   pending[key]=ticket;
   $(key+'-map').replaceChildren();
@@ -486,6 +487,21 @@ function draw() {
   const gapMetric=metric('مغایرت',issues);gapMetric.classList.add('result-mismatch-count');
   metrics.append(gapMetric,metric('نیازمند بررسی',reviews),metric('تطبیق‌شده',result.matched.length));
   if(errors) metrics.append(metric('خطای داده',errors));
+  const openCount=result.left.length+result.right.length+reviews;
+  const countable=result.matched.length+openCount;
+  const rate=countable?Math.round(result.matched.length*100/countable):0;
+  const score=make('section',undefined,'result-score');
+  score.setAttribute('aria-label','پیشرفت تطبیق');
+  const ring=make('div',undefined,'result-score-ring');
+  ring.style.setProperty('--rate',String(rate));
+  ring.append(make('strong',number.format(rate)+'٪'),make('span','تطبیق'));
+  const scoreCopy=make('div',undefined,'result-score-copy');
+  const badge=rate>=80&&errors===0?'تطبیق روشن':openCount?'رسیدگی باز':'رسیدگی تمام';
+  scoreCopy.append(make('p',badge,'result-score-kicker'),make('h3',openCount?number.format(openCount)+' مورد هنوز باز است':'مورد بازی نمانده'),make('p',number.format(result.matched.length)+' ردیف تطبیق شد · '+number.format(issues)+' مغایرت'));
+  const meter=make('div',undefined,'result-score-bar');
+  const meterFill=make('span');meterFill.style.inlineSize=rate+'%';meter.append(meterFill);
+  scoreCopy.append(meter);
+  score.append(ring,scoreCopy);
   const filters=make('div',undefined,'filters');
   filters.setAttribute('role','group');filters.setAttribute('aria-label','نمای نتیجه');
   const labels={differences:'اختلاف‌ها',all:'همهٔ ردیف‌ها',matched:'تطبیق‌ها',review:'بررسی دستی',bank:'باز در بانک',book:'باز در دفتر',errors:'خطاهای خواندن'};
@@ -685,7 +701,7 @@ function draw() {
   const notes=make('div',undefined,'field-note');
   if (result.notes) notes.append(make('p',result.notes));
   if (errors) notes.append(make('p','ردیف‌های دارای خطای داده در تطبیق شرکت نکرده‌اند. پیش از استفاده از گزارش، آن‌ها را در بخش خطاهای خواندن بررسی کنید.'));
-  root.replaceChildren(header,metrics,notes,controls,...(!headers&&rows.length?[scrollHint]:[]),scroller,actions);
+  root.replaceChildren(header,score,metrics,notes,controls,...(!headers&&rows.length?[scrollHint]:[]),scroller,actions);
   if (rows.length>PAGE) {
     const pagination=make('div',undefined,'pagination');
     const previous=button('قبلی',()=>{page--;draw();root.querySelector('.pagination button:last-child:not(:disabled), .pagination button:first-child:not(:disabled)')?.focus();});

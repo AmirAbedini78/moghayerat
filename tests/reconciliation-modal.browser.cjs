@@ -88,6 +88,8 @@ const assert=require('node:assert/strict');
   assert.equal(await p.locator('.top .bar>a.ghost').isVisible(),false);
   assert.ok(await p.locator('#results h2').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.top').getBoundingClientRect().bottom-1));
   assert.equal(await p.locator('.result-cards').isVisible(),true);
+  assert.equal(await p.locator('.result-score').isVisible(),true);
+  assert.equal(await p.locator('.filters button').evaluateAll(buttons=>new Set(buttons.map(button=>Math.round(button.getBoundingClientRect().top))).size),1);
   assert.ok(await p.locator('#results .result-actions').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1));
   await p.getByRole('button',{name:'ویرایش جدول'}).click();
   await p.locator('#file-review').waitFor({state:'visible'});
