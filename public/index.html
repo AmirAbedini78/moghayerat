@@ -10,8 +10,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://moghayerat.bcsrp.ir/#organization","name":"میز حساب BCSRP","url":"https://moghayerat.bcsrp.ir/","areaServed":"IR"},{"@type":"WebSite","@id":"https://moghayerat.bcsrp.ir/#website","name":"میز حساب","url":"https://moghayerat.bcsrp.ir/","inLanguage":"fa-IR","publisher":{"@id":"https://moghayerat.bcsrp.ir/#organization"}},{"@type":"WebApplication","@id":"https://moghayerat.bcsrp.ir/#app","name":"مغایرت‌گیری بانکی میز حساب","description":"تطبیق صورت‌حساب بانکی و دفتر حسابداری از فایل اکسل یا CSV","url":"https://moghayerat.bcsrp.ir/","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":"fa","publisher":{"@id":"https://moghayerat.bcsrp.ir/#organization"}},{"@type":"FAQPage","@id":"https://moghayerat.bcsrp.ir/#faq","mainEntity":[{"@type":"Question","name":"مغایرت‌گیری بانکی در میز حساب چگونه انجام می‌شود؟","acceptedAnswer":{"@type":"Answer","text":"صورت‌حساب بانک و دفتر حسابداری را به‌صورت اکسل یا CSV انتخاب می‌کنید. مدل هر دو فایل را می‌خواند، حتی اگر بازهٔ تاریخ‌شان یکی نباشد، و ردیف‌های تطبیق‌شده و اختلاف‌ها را کنار هم می‌گذارد."}},{"@type":"Question","name":"آیا فایل‌های بانکی روی سرور ذخیره می‌شوند؟","acceptedAnswer":{"@type":"Answer","text":"فایل روی سرور ذخیره نمی‌شود. برای مغایرت‌گیری، محتوای جدول پس از رضایت شما فقط برای همان درخواست به مدل هوش مصنوعی فرستاده می‌شود."}},{"@type":"Question","name":"تاریخ شمسی و مبلغ ریال پشتیبانی می‌شود؟","acceptedAnswer":{"@type":"Answer","text":"بله. تاریخ شمسی و مبلغ ریال یا تومان در تطبیق پشتیبانی می‌شود و گزارش قابل دانلود است."}},{"@type":"Question","name":"حساب کاربری چه چیزی ذخیره می‌کند؟","acceptedAnswer":{"@type":"Answer","text":"پس از ورود، خلاصهٔ گزارش عملیات در حساب ذخیره می‌شود. متن ردیف‌ها و نام فایل‌ها در این خلاصه نیست."}}]}]}</script>
 <link rel="stylesheet" href="./reconciliation-review.css?v=design3">
 <link rel="stylesheet" href="./reconciliation-design.css?v=design3">
-<link rel="stylesheet" href="./reconciliation-result.css?v=full1">
-<link rel="stylesheet" href="./reconciliation-flow.css?v=full1">
+<link rel="stylesheet" href="./reconciliation-result.css?v=full2">
+<link rel="stylesheet" href="./reconciliation-flow.css?v=full2">
 <link rel="stylesheet" href="./reconciliation-account.css?v=account3">
 </head>
 <body class="bank-page" data-tool="bank">
@@ -39,13 +39,18 @@
       <label class="drop" data-side="bank"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5M4 10h16M6 11v6m4-6v6m4-6v6m4-6v6M4 20h16"/></svg></span><span class="source-format" dir="ltr">XLSX / CSV</span><strong>صورت‌حساب بانک</strong><small id="bank-filename">انتخاب فایل بانک</small><input accept=".xlsx,.csv" id="bank-file" aria-label="انتخاب فایل صورت‌حساب بانک" type="file"></label>
       <label class="drop" data-side="book"><span class="file-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13v16H6a2 2 0 0 1 0-4h12M8 8h6m-6 4h6M5 4v14"/></svg></span><span class="source-format" dir="ltr">XLSX / CSV</span><strong>دفتر حسابداری</strong><small id="book-filename">انتخاب فایل دفتر</small><input accept=".xlsx,.csv" id="book-file" aria-label="انتخاب فایل دفتر حسابداری" type="file"></label>
     </div>
+    <div class="file-ready" id="file-ready" hidden>
+      <div class="file-ready-side"><p id="bank-meta">صورت‌حساب بانک هنوز انتخاب نشده</p><label id="bank-sheet-field" hidden>شیت بانک<select id="bank-sheet"></select></label></div>
+      <div class="file-ready-side"><p id="book-meta">دفتر حسابداری هنوز انتخاب نشده</p><label id="book-sheet-field" hidden>شیت دفتر<select id="book-sheet"></select></label></div>
+    </div>
     <form id="match-form">
-      <button class="primary" id="run" type="submit">بررسی و نمایش مغایرت‌ها <span aria-hidden="true">←</span></button>
       <label class="flow-check model-consent"><input id="model-consent" type="checkbox"> موافقم محتوای این دو فایل فقط برای همین مغایرت‌گیری به مدل فرستاده شود. فایل روی سرور ذخیره نمی‌شود.</label>
+      <button class="primary" id="run" type="submit">بررسی و نمایش مغایرت‌ها <span aria-hidden="true">←</span></button>
       <p class="message" id="match-status" role="status"></p>
       <p class="model-progress" id="model-progress" hidden>مدل در حال خواندن هر دو فایل است. صفحه عوض نمی‌شود تا نتیجه آماده شود.</p>
       <div class="upload-actions"><button class="map-open" id="map-open" type="button">تنظیم دستی ستون‌ها</button><button class="demo-link" id="demo" type="button">فایل ندارید؟ با نمونه امتحان کنید</button>
-      <button id="options-open" class="flow-link" type="button">تنظیمات تطبیق</button></div>
+      <button id="options-open" class="flow-link" type="button">تنظیمات تطبیق</button>
+      <button id="connection-open" class="flow-link" type="button">وضعیت اتصال</button></div>
     </form>
   </div>
   <p class="local-note"><span aria-hidden="true">✓</span> در این مرحله مدل هر دو فایل را می‌خواند. فایل روی سرور ذخیره نمی‌شود و فقط برای همین درخواست به مدل می‌رود.</p>
@@ -72,8 +77,8 @@
 <header class="flow-dialog-head"><div><p>میز حساب · تطبیق تراکنش‌ها</p><h2 id="match-options-title">تنظیمات تطبیق</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن تنظیمات">×</button></form></header>
 <div class="flow-dialog-body"><label class="flow-field">فاصلهٔ مجاز تاریخ
 <select id="date-window"><option value="0">همان روز</option><option value="1">تا ۱ روز</option><option selected value="3">تا ۳ روز</option><option value="7">تا ۷ روز</option></select></label>
-<p>این بازه برای بررسی ردیف‌های دارای شناسهٔ یکسان و پیشنهاد جفت به کار می‌رود.</p>
-<label class="flow-check"><input id="remember" type="checkbox"> نگاشت ستون‌ها را در همین مرورگر به خاطر بسپار.</label></div>
+<p>این بازه برای مسیر دستی و پیشنهاد جفت است. خواندن مدل به شروع یکسان تاریخ دو فایل وابسته نیست.</p>
+<label class="flow-check"><input id="remember" type="checkbox"> نگاشت ستون‌های مسیر دستی را در همین مرورگر به خاطر بسپار.</label></div>
 <footer class="flow-dialog-footer"><button id="options-apply" type="button" class="flow-primary">اعمال تنظیمات</button></footer></dialog>
 <dialog class="flow-dialog flow-wide" id="file-review" aria-labelledby="file-review-title">
 <header class="flow-dialog-head"><div><p>میز حساب · شیت‌های منبع</p><h2 id="file-review-title">ویرایش داده‌های فایل</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن ویرایشگر">×</button></form></header>
@@ -194,8 +199,8 @@
   <p>میز حساب صورت‌حساب بانک و دفتر را کنار هم می‌گذارد تا ردیف‌های تطبیق‌شده، اختلاف مبلغ و موارد نیازمند بررسی جدا دیده شوند.</p>
   <ol>
     <li>دو فایل اکسل یا CSV را انتخاب کنید.</li>
-    <li>ستون تاریخ و مبلغ را تأیید کنید.</li>
-    <li>نتیجه را بررسی کنید و گزارش را دانلود کنید.</li>
+    <li>رضایت ارسال را بدهید تا مدل هر دو فایل را بخواند.</li>
+    <li>اختلاف‌ها را بررسی کنید، از دستیار بپرسید و گزارش را دانلود کنید.</li>
   </ol>
 </section>
 <section class="seo-faq" id="faq" aria-labelledby="faq-title">
@@ -207,11 +212,11 @@
 </section>
 </main>
 <footer><div class="container foot"><a class="brand" href="#main-content"><span class="mark"><svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10m-10 5h7m4-1 2 2 4-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></span>میز حساب</a><nav aria-label="ابزارهای میز حساب"><a aria-current="page" href="#upload">مغایرت‌گیری بانکی</a><a href="https://excel-formula.bcsrp.ir/" target="_blank" rel="noopener">فرمول اکسل</a></nav><span>ابزارهای حسابداری BCSRP</span></div></footer><dialog id="mapping-dialog" class="mapping-dialog" aria-labelledby="map-title">
-  <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>✓ بارگذاری فایل‌ها</span><strong aria-current="step">۲ تنظیم ستون‌ها</strong><span>۳ نتیجه</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
-  <div class="map-heading"><p class="map-eyebrow">✦ پیشنهاد خودکار</p><h2 id="map-title" tabindex="-1">ستون‌های پیشنهادی</h2><p id="map-subtitle"></p></div>
+  <header class="map-top"><div class="map-steps" aria-label="مراحل"><span>مسیر جایگزین</span><strong aria-current="step">تنظیم دستی ستون‌ها</strong><span>تطبیق محلی</span></div><button id="map-cancel" class="map-close" type="button" aria-label="بستن بدون اعمال تغییر">×</button></header>
+  <div class="map-heading"><p class="map-eyebrow">مسیر جایگزین مدل</p><h2 id="map-title" tabindex="-1">ستون‌های پیشنهادی</h2><p id="map-subtitle"></p></div>
   <div id="map-body"></div><p id="map-error" role="alert"></p>
   <footer class="map-footer"><button id="map-confirm" type="button">تأیید و بررسی</button><button id="map-mode" type="button">تنظیم پیشرفته در جدول</button></footer>
 </dialog>
-<dialog aria-labelledby="guest-title" id="guest-dialog"><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="ghost close">×</button></form><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="secondary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><button id="guest-account-open" type="button" class="flow-link">حساب کاربری و گزارش‌ها</button></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
-<dialog aria-labelledby="settings-title" id="settings"><form method="dialog"><button aria-label="بستن" class="ghost close">×</button></form><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></dialog>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=full1" type="module"></script><script type="module" src="./service-account-v11.mjs?v=nav1"></script><script type="module" src="./reconciliation-account.mjs?v=account4"></script></body></html>
+<dialog class="flow-dialog" aria-labelledby="guest-title" id="guest-dialog"><header class="flow-dialog-head"><div><p>میز حساب · اتصال</p><h2 id="guest-title">اتصال شخصی، بدون نیاز به حساب</h2></div><form method="dialog"><button aria-label="بستن تنظیم اتصال" class="flow-close">×</button></form></header><div class="flow-dialog-body"><p>تنظیم اتصال موقت است. برای نگهداری گزارش‌ها و بازیابی آن‌ها در مراجعهٔ بعدی وارد حساب شوید.</p><form id="guest-connection"><label>لینک اتصال<textarea autocomplete="off" dir="ltr" maxlength="4096" name="uri" placeholder="vless://… / vmess://… / ss://…" required=""></textarea></label><button class="flow-primary">تنظیم اتصال موقت</button></form><p id="guest-message" role="status"></p><button id="guest-account-open" type="button" class="flow-link">حساب کاربری و گزارش‌ها</button></div></dialog><script src="./v7-guest/guest-connection.mjs" type="module"></script>
+<dialog class="flow-dialog" aria-labelledby="settings-title" id="settings"><header class="flow-dialog-head"><div><p>میز حساب · مدل</p><h2 id="settings-title">وضعیت اتصال مدل‌ها</h2></div><form method="dialog"><button aria-label="بستن" class="flow-close">×</button></form></header><div class="flow-dialog-body"><p>مسیر اتصال از سرور به مدل را انتخاب کنید. «آزمون تولید پاسخ» عملکرد مدل را با یک پیام ثابت و بدون اطلاعات فایل بررسی می‌کند.</p><div class="field"><label for="route">مسیر اتصال</label><select id="route"></select></div><button class="flow-secondary" id="guest-open" type="button">افزودن یا تغییر کانفیگ شخصی</button><div aria-live="polite" class="providers" id="providers"></div></div></dialog>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=full2" type="module"></script><script type="module" src="./service-account-v11.mjs?v=nav1"></script><script type="module" src="./reconciliation-account.mjs?v=account4"></script></body></html>
