@@ -815,9 +815,9 @@ if (bankTool) {
   });
 }
 const modelStates=new Map();
-let routes=[{id:'direct',label:'مستقیم'}], availability={groq:false,gemini:false}, aiEnabled=false;
+let routes=[{id:'direct',label:'مستقیم'}], availability={groq:false,gemini:false,xai:false}, aiEnabled=false;
 const formulaHistory=[];
-const names={groq:'Groq',gemini:'Gemini'};
+const names={groq:'Groq',gemini:'Gemini',xai:'Grok'};
 const statusText={ok:'فهرست مدل‌ها دریافت شد.',unconfigured:'کلید روی میزبان تنظیم نشده است.',
   unavailable:'اتصال از میزبان برقرار نشد.',forbidden:'ارائه‌دهنده دسترسی را رد کرد.',rate:'سقف درخواست پر شده است.',
   rejected:'ارائه‌دهنده درخواست را نپذیرفت.',runtime:'افزونهٔ cURL میزبان در دسترس نیست.',
