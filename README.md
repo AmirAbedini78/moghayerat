@@ -1,5 +1,7 @@
 # Moghayerat (میز حساب)
 
+Product overview: [docs/PRODUCT.md](docs/PRODUCT.md).
+
 Initial source snapshot for the reconciliation service. This is not a production deployment.
 
 - Serve only the contents of public/ as the subdomain document root.

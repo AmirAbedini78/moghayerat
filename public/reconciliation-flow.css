@@ -69,3 +69,71 @@ body:has(.flow-dialog[open]){overflow:hidden}
 @media(max-width:700px){.bank-page .file-ready{grid-template-columns:1fr}}
 @media(max-width:550px){.bank-page .bank-intro{padding-block:.7rem .4rem;gap:.55rem}.bank-page .bank-copy h1{font-size:1.35rem;margin:.15rem 0}.bank-page .bank-copy p,.bank-page .local-note{font-size:.78rem}.bank-page #workspace .drop,.bank-page #workspace .drop[data-side=book]{min-height:4.6rem;padding:.45rem}.bank-page .model-consent{margin:.45rem 0 .1rem;padding:.45rem .55rem;font-size:.75rem}.bank-page #workspace #run{margin:.45rem auto .15rem;min-height:2.5rem}.bank-page .upload-actions{margin-block-start:.25rem}}
 @media(max-width:550px){.bank-page .top .bar{gap:.15rem .4rem}.bank-page .top .bar .account-link{padding:.28rem;font-size:.77rem}.bank-page #results .flow-header-actions{justify-content:start}.bank-page .flow-dialog-head,.bank-page .flow-dialog-body,.bank-page .flow-dialog-footer{padding-inline:.65rem}}
+
+/* Product layout: the result stays full width. The assistant is a fixed dock, never a grid column. */
+.bank-page:has(#assistant-launch:not([hidden])){padding-bottom:4.8rem}
+.bank-page .workspace{display:block;width:100%}
+.bank-page .workspace:has(#results:not([hidden])){margin-block:1rem 5.5rem}
+.bank-page #results{width:100%;padding-bottom:5.4rem}
+.bank-page #results .table-scroll-hint{display:none;margin:.15rem 0 .55rem;color:#4d6578;font-size:.78rem}
+.bank-page #results .result-top{display:grid;grid-template-columns:minmax(12rem,.8fr) minmax(0,1.2fr);align-items:start;gap:.75rem 1rem}
+.bank-page #results .flow-header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem}
+.bank-page #results .flow-header-actions .result-button,.bank-page #results .result-button{min-block-size:2.55rem;white-space:nowrap}
+.bank-page #results .result-actions{display:grid;grid-template-columns:auto minmax(8rem,1fr) auto;align-items:center;gap:.65rem .8rem;margin:1rem 0 .7rem;padding:.7rem;border:1px solid #d5e4ec;border-radius:.8rem;background:#f7fbfd}
+.bank-page #results .result-action-group{display:flex;flex-wrap:wrap;gap:.45rem}
+.bank-page #results .result-selection{margin:0;text-align:center;color:#345064;font-size:.84rem;line-height:1.6}
+.bank-page #results .result-action-secondary{justify-content:flex-end}
+.bank-page .row-detail{position:fixed;inset-block:0;inset-inline-start:0;inset-inline-end:auto;width:min(28rem,100vw);height:100dvh;max-height:100dvh;margin:0;border:0;border-start-end-radius:1rem;border-end-end-radius:1rem;background:#fff;padding:1.1rem 1.15rem 1.3rem;overflow:auto}
+.bank-page .assistant-launch{position:fixed;inset-inline-end:1.1rem;inset-block-end:1.1rem;z-index:30;display:inline-flex;align-items:center;gap:.4rem;min-height:3rem;margin:0;padding:.55rem .95rem;border:0;border-radius:999px;background:#006966;color:#fff;font:inherit;font-weight:750;box-shadow:0 12px 28px #0d3b3a40;cursor:pointer}
+.bank-page .assistant-launch:hover{background:#005750}
+.bank-page .assistant-launch[hidden],.bank-page #result-assistant[hidden]{display:none!important}
+.bank-page:has(#result-assistant[open]) .assistant-launch{display:none}
+.bank-page #result-assistant{position:fixed;inset-inline-end:1.1rem;inset-block-end:1.1rem;z-index:31;width:min(24.5rem,calc(100vw - 1.4rem));max-height:min(42rem,calc(100dvh - 1.6rem));margin:0;padding:0;overflow:auto;border:1px solid #c5dce7;border-radius:1rem;background:#f4f9fc;box-shadow:0 18px 48px #12344738}
+.bank-page #result-assistant:not([open]){display:none}
+.bank-page #result-assistant[open]{display:flex;flex-direction:column}
+.bank-page #result-assistant>summary{display:none}
+.bank-page #result-assistant .report-assistant-panel{display:flex;flex-direction:column;min-height:0;padding:.9rem .9rem 1.15rem;overflow:visible}
+.bank-page #result-assistant .ai-options{margin-bottom:.15rem}
+body:has(dialog[open]) .assistant-launch,body:has(dialog[open]) #result-assistant{display:none!important}
+.bank-page #result-assistant .ask-thread{max-height:none;flex:1 1 auto}
+.bank-page #workspace .drop,.bank-page #workspace .drop[data-side=book]{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:center;text-align:center;width:100%}
+.bank-page .upload-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .6rem;width:min(100%,32rem);margin-inline:auto}
+.bank-page .upload-actions :is(.map-open,.demo-link,.flow-link){display:flex;align-items:center;justify-content:center;min-height:2.45rem;width:100%;padding:.35rem .45rem;border:1px solid #d5e4ec;border-radius:.65rem;background:#fff;text-align:center;text-decoration:none}
+.bank-page .mapping-dialog .map-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.bank-page .mapping-dialog .map-steps{min-width:0}
+.bank-page .mapping-dialog .map-footer{gap:.55rem}
+.bank-page .mapping-dialog #map-confirm,.bank-page .mapping-dialog #map-mode{min-height:2.7rem;white-space:normal;text-align:center}
+.bank-page .flow-dialog .grid-toolbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.bank-page .flow-dialog .grid-toolbar>input{flex:1 1 12rem;min-width:0}
+.bank-page .flow-dialog-footer .flow-primary{width:100%}
+@media(max-width:860px){
+  .bank-page #results .result-top{grid-template-columns:1fr}
+  .bank-page #results .flow-header-actions{justify-content:stretch}
+  .bank-page #results .flow-header-actions :is(.result-button,.secondary){flex:1 1 calc(50% - .45rem)}
+  .bank-page #results .result-actions{grid-template-columns:1fr}
+  .bank-page #results .result-action-group,.bank-page #results .result-action-secondary{justify-content:stretch}
+  .bank-page #results .result-action-group .result-button{flex:1 1 9.5rem}
+  .bank-page #results .result-selection{text-align:start}
+}
+@media(max-width:700px){
+  .bank-page .flow-nav{display:grid;gap:.45rem}
+  .bank-page .flow-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .bank-page .flow-steps li{display:flex;align-items:center;min-width:0}
+  .bank-page .flow-steps li+li::before{width:.55rem;flex:none}
+  .bank-page .flow-steps button{width:100%;justify-content:center;white-space:nowrap}
+  .bank-page #results .table-scroll-hint{display:block}
+  .bank-page #results .result-control-row .filters{flex-wrap:wrap;overflow:visible}
+  .bank-page #result-assistant[open]{inset-inline:0;inset-block-end:0;width:100%;max-height:min(78dvh,36rem);border-radius:1rem 1rem 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .bank-page .flow-dialog .grid-toolbar>input{flex-basis:100%;width:100%}
+  .bank-page .assistant-launch{inset-inline-end:.8rem;inset-block-end:.8rem}
+  .bank-page .row-detail{width:100vw;border-radius:0}
+  .bank-page .mapping-dialog{width:calc(100vw - .8rem);max-height:calc(100dvh - .8rem)}
+  .bank-page .mapping-dialog .map-steps span{display:none}
+  .bank-page .mapping-dialog .map-footer{flex-direction:column-reverse;align-items:stretch}
+  .bank-page .mapping-dialog #map-confirm,.bank-page .mapping-dialog #map-mode{width:100%;margin:0}
+  .bank-page dialog.flow-dialog,.bank-page dialog.flow-dialog.flow-wide{width:calc(100vw - .8rem);max-height:calc(100dvh - .8rem)}
+}
+@media(max-width:420px){
+  .bank-page .flow-breadcrumb{font-size:.75rem}
+  .bank-page .flow-steps button{font-size:.78rem;padding-inline:.2rem}
+}

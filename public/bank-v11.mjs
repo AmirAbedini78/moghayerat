@@ -84,7 +84,9 @@ function setView(next,push=true) {
   if(next==='result'&&!result)next='upload';
   const changed=next!==view;view=next;
   $('upload-view').hidden=next!=='upload';$('results').hidden=next!=='result';
-  const assistant=$('result-assistant');if(assistant)assistant.hidden=next!=='result';
+  const assistant=$('result-assistant'),launch=$('assistant-launch');
+  if(assistant){assistant.hidden=next!=='result';if(next!=='result')assistant.open=false;}
+  if(launch){launch.hidden=next!=='result';launch.setAttribute('aria-expanded',String(!!assistant?.open));}
   paintNav();paintFiles();
   const hash='#'+next;
   if(changed&&location.hash!==hash){
@@ -462,7 +464,6 @@ function manualSelect(a) {
 let reportSelection=null;
 function draw() {
   const root=$('results');setView('result');
-  const assistant=$('result-assistant');if(assistant)assistant.open=true;
   reportSelection=null;
   const comparison=result.modelDifferences??comparisonRows(result,current);
   const header=make('div',undefined,'result-top');
@@ -619,16 +620,9 @@ function draw() {
   selectedText.setAttribute('role','status');
   const detailAction=button('مشاهدهٔ جزئیات',()=>reportSelection?.open(detailAction),'result-button');
   detailAction.disabled=true;
-  const assistantAction=button('✦ دستیار حسابداری',()=>{
-    const panel=$('result-assistant');panel.open=true;
-    $('report-question').focus({preventScroll:true});
-    panel.scrollIntoView({block:'nearest'});
-  },'result-button assistant-launch');
-  assistantAction.id='assistant-launch';
-  assistantAction.setAttribute('aria-controls','result-assistant');
-  assistantAction.setAttribute('aria-expanded',String($('result-assistant').open));
   const controls=make('div',undefined,'result-control-row');
   controls.append(filters);
+  const scrollHint=make('p','برای دیدن هر دو فایل، جدول را به طرفین بکشید.','table-scroll-hint');
   const actions=make('div',undefined,'result-actions');
   const fileEdit=button('ویرایش جدول',openFileEditor,'result-button');
   const reportTools=button('اطلاعات پردازش',()=>$('report-tools').showModal(),'result-button');reportTools.id='report-tools-open';
@@ -639,7 +633,11 @@ function draw() {
     saveSummary.disabled=true;
     document.dispatchEvent(new CustomEvent('reconciliation:save-audit',{detail:{record,reply:message=>{saveStatus.textContent=message;saveSummary.disabled=false;}}}));
   },'result-button');
-  actions.append(detailAction,selectedText,fileEdit,reportTools,saveSummary,assistantAction,saveStatus);
+  const primaryActions=make('div',undefined,'result-action-group');
+  const secondaryActions=make('div',undefined,'result-action-group result-action-secondary');
+  primaryActions.append(detailAction,fileEdit);
+  secondaryActions.append(reportTools,saveSummary);
+  actions.append(primaryActions,selectedText,secondaryActions,saveStatus);
   if (rows.length && !headers) comparisonTable(scroller,rows.slice(page*PAGE,(page+1)*PAGE));
   else if (rows.length) {
     const table=make('table'), row=table.createTHead().insertRow(), body=table.createTBody();
@@ -656,7 +654,7 @@ function draw() {
   const notes=make('div',undefined,'field-note');
   if (result.notes) notes.append(make('p',result.notes));
   if (errors) notes.append(make('p','ردیف‌های دارای خطای داده در تطبیق شرکت نکرده‌اند. پیش از استفاده از گزارش، آن‌ها را در بخش خطاهای خواندن بررسی کنید.'));
-  root.replaceChildren(header,metrics,notes,controls,scroller,actions);
+  root.replaceChildren(header,metrics,notes,controls,...(!headers&&rows.length?[scrollHint]:[]),scroller,actions);
   if (rows.length>PAGE) {
     const pagination=make('div',undefined,'pagination');
     const previous=button('قبلی',()=>{page--;draw();root.querySelector('.pagination button:last-child:not(:disabled), .pagination button:first-child:not(:disabled)')?.focus();});
@@ -690,8 +688,18 @@ async function exportReport() {
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 if (bankTool) {
+  $('assistant-launch').addEventListener('click',()=>{
+    const panel=$('result-assistant');
+    panel.open=true;
+    $('report-question').focus({preventScroll:true});
+  });
   $('assistant-close').addEventListener('click',()=>{$('result-assistant').open=false;$('assistant-launch')?.focus();});
   $('result-assistant').addEventListener('toggle',()=>{$('assistant-launch')?.setAttribute('aria-expanded',String($('result-assistant').open));});
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;
+    const panel=$('result-assistant');
+    if(panel?.open){panel.open=false;$('assistant-launch')?.focus();}
+  });
   $('guide-source').addEventListener('click',event=>reportSelection?.open(event.currentTarget));
   document.querySelectorAll('.report-quick button').forEach(button=>button.addEventListener('click',()=>{
     $('report-question').value=button.textContent;

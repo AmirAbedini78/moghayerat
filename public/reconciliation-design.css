@@ -146,8 +146,3 @@ body:has(.mapping-dialog[open]){overflow:hidden}
 .bank-page .report-assistant-header button{background:none;border:0;color:#315676;font-size:1.55rem;cursor:pointer}
 .bank-page .report-quick{display:flex;gap:.45rem;flex-wrap:wrap;margin-block:.6rem}
 .bank-page .report-quick button{cursor:pointer;background:#e8f4f8;border:1px solid #c5dce7;border-radius:.65rem;color:#153a55;font:inherit;font-size:.81rem;padding:.28rem .5rem}
-@media(min-width:1040px){
-  .bank-page .workspace:has(#result-assistant[open]){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(17rem,1fr);align-items:start}
-  .bank-page .workspace:has(#result-assistant[open]) #file-review{grid-column:1/-1}
-  .bank-page #result-assistant[open]{position:sticky;top:.7rem}
-}

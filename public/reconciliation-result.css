@@ -56,8 +56,6 @@
 .bank-page #results .sheet-inline-status{display:block;width:max-content;max-width:100%;margin:.22rem auto 0;padding:.1rem .37rem;border-radius:99px;font-size:.68rem}
 .bank-page #results .result-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.95rem 0 .65rem}
 .bank-page #results .result-selection{margin:0;color:#43576b;font-size:.81rem}
-.bank-page #results .assistant-launch{margin-inline-start:auto;background:#006966;color:#fff;border-color:#006966}
-.bank-page #results .assistant-launch:hover{background:#005750}
 .bank-page #results .result-footer{display:flex;gap:.6rem 1.15rem;flex-wrap:wrap;padding-top:.45rem;border-block-start:1px solid #e3edf2}
 .bank-page #results .result-footer .optional-analysis{margin:0;padding:0;font-size:.79rem}
 .bank-page #result-assistant{margin:0;padding:0;min-width:0}
@@ -87,18 +85,9 @@
 .bank-page .row-detail .detail-operands :is(dt,dd){padding:.55rem .48rem;margin:0;border-block-end:1px solid #d6e4ed}
 .bank-page .row-detail .detail-operands dd{border-inline-start:1px solid #d6e4ed;font-weight:700}
 .bank-page .row-detail .row-audit{background:#f1f8f7;border:1px solid #c0ddd8;margin:.7rem 0}
-@media(min-width:1050px){
-  .bank-page .workspace:has(#result-assistant[open]){display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,2.65fr);grid-template-areas:'guide result' 'files files';align-items:start;gap:.85rem}
-  .bank-page .workspace:has(#result-assistant[open]) #results{grid-area:result}
-  .bank-page .workspace:has(#result-assistant[open]) #result-assistant{grid-area:guide;position:sticky;top:.85rem}
-  .bank-page .workspace:has(#result-assistant[open]) #file-review{grid-area:files}
-}
 @media(max-width:600px){
-  .bank-page #results{padding:.66rem}
-  .bank-page #results .result-top>button,.bank-page .workspace .result-button{font-size:.77rem;min-block-size:2.2rem;padding:.3rem .48rem}
+  .bank-page #results{padding:.75rem}
   .bank-page #results .result-balance>details{margin-inline-start:0}
-  .bank-page #results .result-actions{gap:.4rem}
-  .bank-page #result-assistant[open]{margin-block-start:.65rem}
 }
 
 .bank-page .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
