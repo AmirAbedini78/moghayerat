@@ -5,6 +5,13 @@
 .bank-page .map-side{display:none}
 
 @media (max-width:1024px){
+  .bank-page .top .bar{flex-wrap:nowrap;align-items:center}
+  .bank-page .top .bar>a.ghost{display:none}
+  .bank-page .top .account-link{white-space:nowrap}
+  .bank-page .top.is-admin nav{display:none}
+  .bank-page #inline-account .account-toolbar>div{min-width:0}
+  .bank-page #inline-account #identity{overflow-wrap:anywhere}
+  .bank-page #inline-account #account-tools>a.ghost{display:inline-flex;align-items:center;min-height:2.45rem;margin:0 0 .55rem;color:#006359;font-weight:750}
   .bank-page .container{width:min(100% - 1.25rem,52rem)}
   .bank-page .flow-nav .flow-breadcrumb{display:none}
   .bank-page .bank-intro{padding-block:.9rem .7rem;gap:.7rem}
@@ -99,10 +106,11 @@
 @media (max-width:760px){
   .bank-page{background:#f4f8fb}
   .bank-page .top{position:sticky;top:0;z-index:25;background:#fff;box-shadow:0 1px 0 #e3eef3}
-  .bank-page .top .bar{min-height:3.15rem;padding-block:.3rem}
+  .bank-page .top .bar{min-height:3.15rem;padding-block:.3rem;flex-wrap:nowrap}
   .bank-page .top nav{display:none}
-  .bank-page .top #help-open{margin-inline-start:auto;min-height:2.2rem}
-  .bank-page .top .account-link{margin-inline-start:.15rem;min-height:2.2rem}
+  .bank-page .top #help-open{margin-inline-start:auto;min-height:2.2rem;flex:none}
+  .bank-page .top .account-link{margin-inline-start:.15rem;min-height:2.2rem;flex:none}
+  .bank-page .top .brand{min-width:0}
   .bank-page .flow-nav{margin:.4rem 0 .1rem;padding:0;border:0;background:none}
   .bank-page .flow-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;width:100%}
   .bank-page .flow-steps li{display:block}
@@ -141,7 +149,7 @@
   .bank-page #upload-view{min-height:calc(100dvh - 7.2rem)}
   .bank-page:has(#results:not([hidden])) :is(.flow-nav,.seo-guide,.seo-faq){display:none}
   .bank-page:has(#results:not([hidden]))>footer{display:none}
-  .bank-page #results{border:0;border-radius:0;padding:.55rem .7rem 12.4rem;box-shadow:none;background:transparent;scroll-margin-top:3.6rem}
+  .bank-page #results{border:0;border-radius:0;padding:.55rem .7rem 12.4rem;box-shadow:none;background:transparent;scroll-margin-top:4.1rem}
   .bank-page #results .report-kicker{display:none}
   .bank-page #results .result-top{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem}
   .bank-page #results .report-heading h2{font-size:1.12rem;border:0;padding:0}
