@@ -45,11 +45,11 @@
       <div class="file-ready-side"><p id="book-meta">دفتر حسابداری هنوز انتخاب نشده</p><label id="book-sheet-field" hidden>شیت دفتر<select id="book-sheet"></select></label></div>
     </div>
     <form id="match-form">
-      <label class="flow-check model-consent"><input id="model-consent" type="checkbox"> موافقم محتوای این دو فایل فقط برای همین مغایرت‌گیری به مدل فرستاده شود. فایل روی سرور ذخیره نمی‌شود.</label>
+      <label class="flow-check model-consent"><input id="model-consent" type="checkbox"> موافقم محتوای این دو فایل فقط برای تشخیص ستون‌ها و همین مغایرت‌گیری به مدل فرستاده شود. فایل روی سرور ذخیره نمی‌شود.</label>
       <button class="primary" id="run" type="submit">بررسی و نمایش مغایرت‌ها <span aria-hidden="true">←</span></button>
       <p class="message" id="match-status" role="status"></p>
       <p class="model-progress" id="model-progress" hidden>مدل در حال خواندن هر دو فایل است. صفحه عوض نمی‌شود تا نتیجه آماده شود.</p>
-      <div class="upload-actions"><button class="map-open" id="map-open" type="button">تنظیم دستی ستون‌ها</button><button class="demo-link" id="demo" type="button">فایل ندارید؟ با نمونه امتحان کنید</button>
+      <div class="upload-actions"><button class="map-open" id="map-open" type="button">بررسی ستون‌های نظیر</button><button class="demo-link" id="demo" type="button">فایل ندارید؟ با نمونه امتحان کنید</button>
       <button id="options-open" class="flow-link" type="button">تنظیمات تطبیق</button>
       <button id="connection-open" class="flow-link" type="button">وضعیت اتصال</button></div>
     </form>
@@ -78,7 +78,7 @@
 <div class="flow-dialog-body" id="report-tools-body"></div></dialog>
 <dialog class="flow-dialog" id="reconciliation-help" aria-labelledby="help-title">
 <header class="flow-dialog-head"><div><p>میز حساب · راهنما</p><h2 id="help-title">راهنمای مغایرت‌گیری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن راهنما">×</button></form></header>
-<div class="flow-dialog-body"><ol class="flow-help-steps"><li><strong>فایل بانک و دفتر را انتخاب کنید.</strong><p>هر فایل می‌تواند اکسل یا CSV، حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده باشد.</p></li><li><strong>رضایت ارسال را فعال کنید و بررسی را بزنید.</strong><p>مدل ستون‌ها، تاریخ‌ها و مبالغ هر دو فایل را خودش تشخیص می‌دهد. لازم نیست دو فایل از یک روز شروع شده باشند.</p></li><li><strong>اختلاف‌ها را بررسی کنید و از دستیار بپرسید.</strong><p>نتیجه در همین صفحه می‌آید. دستیار دربارهٔ همان ردیف‌ها و همان نتیجه از مدل سؤال می‌پرسد.</p></li></ol></div></dialog>
+<div class="flow-dialog-body"><ol class="flow-help-steps"><li><strong>فایل بانک و دفتر را انتخاب کنید.</strong><p>هر فایل می‌تواند اکسل یا CSV، حداکثر ۸ مگابایت و ۱۲٬۰۰۰ ردیف داده باشد.</p></li><li><strong>رضایت ارسال را فعال کنید.</strong><p>مدل ستون‌های نظیر بانک و دفتر را خودش تشخیص می‌دهد. شما فقط همان پیشنهاد را بررسی و در صورت نیاز اصلاح می‌کنید. لازم نیست دو فایل از یک روز شروع شده باشند.</p></li><li><strong>اختلاف‌ها را بررسی کنید و از دستیار بپرسید.</strong><p>نتیجه در همین صفحه می‌آید. دستیار دربارهٔ همان ردیف‌ها و همان نتیجه از مدل سؤال می‌پرسد.</p></li></ol></div></dialog>
 <dialog class="flow-dialog flow-wide account-dialog" id="inline-account" aria-labelledby="inline-account-title">
 <header class="flow-dialog-head"><div><p>میز حساب · فضای کاری</p><h2 id="inline-account-title">حساب کاربری</h2></div><form method="dialog"><button class="flow-close" aria-label="بستن حساب کاربری">×</button></form></header>
 <div id="inline-account-body" class="flow-dialog-body"><section class="account-inline-real account-surface" hidden>
@@ -192,7 +192,7 @@
   <p>میز حساب صورت‌حساب بانک و دفتر را کنار هم می‌گذارد تا ردیف‌های تطبیق‌شده، اختلاف مبلغ و موارد نیازمند بررسی جدا دیده شوند.</p>
   <ol>
     <li>دو فایل اکسل یا CSV را انتخاب کنید.</li>
-    <li>رضایت ارسال را بدهید تا مدل هر دو فایل را بخواند.</li>
+    <li>رضایت ارسال را بدهید تا مدل ستون‌های نظیر را تشخیص دهد. شما فقط بررسی و اصلاح می‌کنید.</li>
     <li>اختلاف‌ها را بررسی کنید، از دستیار بپرسید و گزارش را دانلود کنید.</li>
   </ol>
 </section>
@@ -227,4 +227,4 @@
     </details>
   </aside>
 </details>
-<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=mobile6" type="module"></script><script type="module" src="./service-account-v11.mjs?v=nav2"></script><script type="module" src="./reconciliation-account.mjs?v=account6"></script></body></html>
+<script defer="" src="./jszip.min.js"></script><script src="./bank-v11.mjs?v=columns1" type="module"></script><script type="module" src="./service-account-v11.mjs?v=nav2"></script><script type="module" src="./reconciliation-account.mjs?v=account6"></script></body></html>

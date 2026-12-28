@@ -4,6 +4,14 @@ const MAX_ROWS = 800;
 const MAX_COLS = 16;
 const MAX_CELL = 120;
 
+export function packSample(entry, limit = 24) {
+  const rows = entry.rows.slice(0, limit).map(row => ({
+    n: row.number,
+    c: row.cells.slice(0, MAX_COLS).map(value => String(value ?? '').slice(0, MAX_CELL)),
+  }));
+  return {name: String(entry.name || '').slice(0, 180), truncated: entry.rows.length > limit, rows};
+}
+
 export function packSheet(entry) {
   const rows = [];
   let truncated = entry.rows.length > MAX_ROWS;

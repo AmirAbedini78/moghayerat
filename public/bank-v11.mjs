@@ -1,5 +1,5 @@
 import {comparisonRows} from './reconciliation-comparison.mjs';
-import {applyModelReport, askContext, packSheet} from './reconciliation-model.mjs?v=model2';
+import {applyModelReport, askContext, packSample, packSheet} from './reconciliation-model.mjs?v=model3';
 import {SheetEditor} from './sheet-editor.mjs?v=mobile4';
 import {latin,label,normalize,reconcile} from './engine.mjs';
 import {workbook} from './spreadsheet.mjs';
@@ -96,7 +96,7 @@ function setView(next,push=true) {
 }
 function invalidate() {
   if($('file-review')?.open&&result){staleResult=true;return;}
-  current=null; result=null; manual.clear();
+  current=null; result=null; manual.clear(); columnsConfirmed=false; columnsFromModel=false;
   $('match-status').textContent='';
   if($('answer'))$('answer').hidden=true;
   const assistant=$('result-assistant');if(assistant){assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';if($('ask-thread'))$('ask-thread').replaceChildren();}
@@ -127,6 +127,9 @@ const mappingSources={bank:'صورت‌حساب بانک',book:'دفتر حسا�
 const mappingIcons={bank:'▤',book:'▥'};
 let columnDraft=null;
 let filePairChecked=false;
+let columnsConfirmed=false;
+let columnsFromModel=false;
+let detectTicket=0;
 let exampleOnly=false;
 let sampleLoading=false;
 function setEditorSide(key){
@@ -215,11 +218,20 @@ function advancedSheet(key){
 function paintMapping(){
   const root=$('map-body'), confirm=$('map-confirm'), toggle=$('map-mode'), draft=columnDraft;
   const advanced=draft.advanced;
+  const review=draft.source==='model';
   $('map-title').textContent=advanced?'تنظیم ستون‌ها روی جدول':'ستون‌های پیشنهادی';
-  $('map-subtitle').textContent=advanced?'نقش هر ستون را از سربرگ همان جدول انتخاب کنید. این مسیر تطبیق محلی است و جایگزین خواندن مدل می‌شود.':'اگر مدل در دسترس نبود، ستون‌های تاریخ و مبلغ را خودتان تعیین کنید. مسیر اصلی همان خواندن مدل است.';
-  toggle.textContent=advanced?'بازگشت به پیشنهاد خودکار':'تنظیم پیشرفته در جدول';
+  $('map-subtitle').textContent=advanced
+    ?(review?'نقش هر ستون تشخیص‌داده‌شده را از سربرگ همان جدول اصلاح کنید.':'نقش هر ستون را از سربرگ همان جدول انتخاب کنید.')
+    :(review?'مدل ستون‌های نظیر بانک و دفتر را تشخیص داده است. فقط بررسی کنید و اگر لازم بود اصلاح کنید.':'پیشنهاد محلی را بررسی کنید و اگر لازم بود اصلاح کنید.');
+  const eyebrow=document.querySelector('.map-eyebrow');
+  if(eyebrow) eyebrow.textContent=review?'تشخیص مدل':'مسیر جایگزین مدل';
+  const steps=document.querySelector('.map-steps');
+  if(steps) steps.innerHTML=review
+    ?'<span>بارگذاری فایل</span><strong aria-current="step">بررسی ستون‌های نظیر</strong><span>مغایرت</span>'
+    :'<span>مسیر جایگزین</span><strong aria-current="step">تنظیم دستی ستون‌ها</strong><span>تطبیق محلی</span>';
+  toggle.textContent=advanced?'بازگشت به پیشنهاد':'تنظیم پیشرفته در جدول';
   toggle.setAttribute('aria-pressed',String(advanced));
-  confirm.textContent=advanced?'اعمال تطبیق محلی':'تطبیق محلی و نمایش نتیجه';
+  confirm.textContent=review?(advanced?'تأیید ستون‌ها و بررسی مغایرت':'تأیید ستون‌ها و بررسی مغایرت'):(advanced?'اعمال تطبیق محلی':'تطبیق محلی و نمایش نتیجه');
   if(advanced){const sheets=make('div',undefined,'map-sheets');mappingKeys.forEach(k=>sheets.append(advancedSheet(k)));root.replaceChildren(sheets);return;}
   const grid=make('div',undefined,'map-grid');
   const headings=make('div',undefined,'map-pair map-headings');
@@ -236,13 +248,90 @@ function paintMapping(){
   }
   root.replaceChildren(grid);
 }
-function showColumnEditor(advanced=false){
+function showColumnEditor(advanced=false, source='local'){
   if(!mappingKeys.every(k=>files[k]?.config)){
     $('match-status').textContent='برای هر دو طرف یک فایل و شیت معتبر انتخاب کنید.';return;
   }
-  columnDraft={advanced:advanced===true,bank:{...files.bank.config},book:{...files.book.config}};
+  columnDraft={advanced:advanced===true,source,bank:{...files.bank.config},book:{...files.book.config}};
   $('map-error').textContent='';
-  paintMapping();$('mapping-dialog').showModal();$('map-title').focus();
+  paintMapping();
+  if(!$('mapping-dialog').open) $('mapping-dialog').showModal();
+  $('map-title').focus();
+}
+function columnIndex(value, width){
+  if(value===null||value===undefined||value==='') return '-1';
+  const number=Number(value);
+  if(!Number.isInteger(number)) return '-1';
+  if(number>=0 && number<width) return String(number);
+  if(number>=1 && number<=width) return String(number-1);
+  return '-1';
+}
+function applyDetectedColumns(key, spec){
+  const entry=files[key];
+  if(!entry || !spec || typeof spec!=='object') return false;
+  const header=Number(spec.headerRow);
+  const headerRow=entry.rows.some(row=>row.number===header)?header:Number(entry.config?.header||0);
+  initColumns(entry,key,headerRow,false);
+  const width=entry.headers.length;
+  const amount=columnIndex(spec.amount,width);
+  const credit=columnIndex(spec.credit,width);
+  const debit=columnIndex(spec.debit,width);
+  entry.config.date=columnIndex(spec.date,width);
+  entry.config.amount=amount;
+  entry.config.credit=credit;
+  entry.config.debit=debit;
+  entry.config.ref=columnIndex(spec.ref,width);
+  entry.config.desc=columnIndex(spec.desc,width);
+  entry.config.type=amount==='-1'&&credit!=='-1'&&debit!=='-1'?'split':'single';
+  entry.config.unit=spec.unit==='toman'?'toman':'rial';
+  entry.config.calendar=['jalali','gregorian','auto'].includes(spec.calendar)?spec.calendar:'auto';
+  mapping(key,entry);
+  return entry.config.date!=='-1' && (entry.config.type==='split'?entry.config.credit!=='-1'&&entry.config.debit!=='-1':entry.config.amount!=='-1');
+}
+function confirmedSpec(entry){
+  const config=entry.config;
+  const index=value=>Number(value)>=0?Number(value):null;
+  return {
+    headerRow:Number(config.header)||0,
+    date:index(config.date),
+    amount:config.type==='split'?null:index(config.amount),
+    credit:config.type==='split'?index(config.credit):null,
+    debit:config.type==='split'?index(config.debit):null,
+    ref:index(config.ref),
+    desc:index(config.desc),
+    unit:config.unit==='toman'?'toman':'rial',
+    calendar:config.calendar||'auto',
+  };
+}
+async function detectColumns(){
+  if(exampleOnly || !files.bank?.rows?.length || !files.book?.rows?.length) return false;
+  if(!$('model-consent')?.checked){
+    $('match-status').textContent='برای تشخیص ستون‌های نظیر، رضایت ارسال به مدل را فعال کنید.';
+    return false;
+  }
+  const ticket=++detectTicket;
+  $('match-status').textContent='مدل در حال تشخیص ستون‌های نظیر بانک و دفتر است…';
+  if($('model-progress')){$('model-progress').hidden=false;$('model-progress').textContent='مدل ستون‌های دو فایل را می‌خواند. بعد از آن فقط بررسی و اصلاح با شماست.';}
+  try{
+    const data=await modelPost('columns',{consent:true,...modelChoice(),bank:packSample(files.bank),book:packSample(files.book)});
+    if(ticket!==detectTicket) return false;
+    const bankOk=applyDetectedColumns('bank', data.report?.bank);
+    const bookOk=applyDetectedColumns('book', data.report?.book);
+    columnsConfirmed=false;
+    columnsFromModel=true;
+    if(!bankOk||!bookOk) $('match-status').textContent='مدل همهٔ ستون‌های ضروری را قطعی نکرد. پیشنهاد را بررسی و در صورت نیاز اصلاح کنید.';
+    else $('match-status').textContent=data.report?.notes||'ستون‌های نظیر تشخیص داده شد. بررسی کنید و تأیید کنید.';
+    showColumnEditor(false,'model');
+    return true;
+  }catch(error){
+    if(ticket!==detectTicket) return false;
+    columnsFromModel=false;
+    $('match-status').textContent=error.message+' پیشنهاد محلی را بررسی کنید یا دوباره تلاش کنید.';
+    showColumnEditor(false,'local');
+    return false;
+  }finally{
+    if(ticket===detectTicket && $('model-progress')) $('model-progress').hidden=true;
+  }
 }
 function mapping(key,entry) {
   const c=entry.config;
@@ -382,7 +471,8 @@ async function runModel(){
   try{
     packedSheets={bank:packSheet(files.bank),book:packSheet(files.book)};
     const data=await modelPost('reconcile',{consent:true,...modelChoice(),bank:packedSheets.bank,book:packedSheets.book});
-    const built=applyModelReport(data.report,files);
+    const report=columnsConfirmed?{...data.report,bank:confirmedSpec(files.bank),book:confirmedSpec(files.book)}:data.report;
+    const built=applyModelReport(report,files);
     current=built.current;result=built.result;manual.clear();tab='differences';page=0;
     bankAudit={at:new Date().toISOString(),title:'مغایرت‌گیری بانکی با مدل',summary:result.notes||'مدل هر دو فایل را خواند و مغایرت را گزارش کرد.',
       files:['bank','book'].map(key=>files[key].name),columns:[],
@@ -473,7 +563,7 @@ function draw() {
   title.append(make('span','میز حساب','report-kicker'),make('h2','نتیجهٔ مغایرت‌گیری'));
   const headerActions=make('div',undefined,'flow-header-actions');
   headerActions.append(button('تغییر فایل‌ها',openUploads,'result-button'),download,
-    button('اصلاح ستون‌ها',()=>showColumnEditor(),'result-button'),
+    button('اصلاح ستون‌ها',()=>showColumnEditor(false, result?.model?'model':'local'),'result-button'),
     button('تنظیمات تطبیق',openMatchOptions,'result-button'));
   const more=make('details',undefined,'result-more');
   more.open=window.innerWidth>1024;
@@ -764,7 +854,8 @@ if (bankTool) {
       paintNav();paintFiles();
       if (!files.bank?.config || !files.book?.config) return;
       paintFiles();
-      $('match-status').textContent='فایل‌ها آماده‌اند. رضایت را فعال کنید و «بررسی و نمایش مغایرت‌ها» را بزنید.';
+      if($('model-consent')?.checked) detectColumns();
+      else $('match-status').textContent='فایل‌ها آماده‌اند. رضایت را فعال کنید تا مدل ستون‌های نظیر را تشخیص دهد.';
     };
     input.addEventListener('change',()=>readFile(input.files[0]));
     zone.addEventListener('dragover',event=>{event.preventDefault();zone.classList.add('is-dragging');});
@@ -809,8 +900,16 @@ if (bankTool) {
   });
   if(location.hash==='#result')history.replaceState(null,'','#upload');
   paintNav();
-  $('match-form').addEventListener('submit',event=>{event.preventDefault();runModel();});
-  $('map-open').addEventListener('click',()=>showColumnEditor());
+  $('match-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(exampleOnly){showColumnEditor();return;}
+    if(columnsConfirmed){runModel();return;}
+    detectColumns();
+  });
+  $('model-consent')?.addEventListener('change',()=>{
+    if($('model-consent').checked && files.bank?.rows?.length && files.book?.rows?.length && !exampleOnly) detectColumns();
+  });
+  $('map-open').addEventListener('click',()=>showColumnEditor(false, columnsFromModel&&!exampleOnly?'model':'local'));
   $('map-mode').addEventListener('click',()=>{columnDraft.advanced=!columnDraft.advanced;paintMapping();});
   $('map-cancel').addEventListener('click',()=>$('mapping-dialog').close());
   $('mapping-dialog').addEventListener('close',()=>{if(!$('mapping-dialog').open)columnDraft=null;});
@@ -827,7 +926,11 @@ if (bankTool) {
     }
     if(!$('mapping-dialog').open||columnDraft!==draft)return;
     for(const k of mappingKeys){files[k].config={...draft[k]};mapping(k,files[k]);}
-    $('mapping-dialog').close();start();
+    const review=draft.source==='model'&&!exampleOnly;
+    if(review) columnsConfirmed=true;
+    $('mapping-dialog').close();
+    if(review) runModel();
+    else start();
   });
   $('demo').addEventListener('click',async()=>{
     const demo=$('demo');demo.disabled=true;sampleLoading=true;
@@ -838,7 +941,7 @@ if (bankTool) {
       await Promise.all([load('bank',new File([bank],'نمونهٔ بانک.csv')),load('book',new File([book],'نمونهٔ دفتر.csv'))]);
       for(const key of ['bank','book']) initColumns(files[key],key,1,false);
       for(const key of ['bank','book']) mapping(key,files[key]);
-      exampleOnly=true;$('date-window').value='3';paintNav();showColumnEditor();
+      exampleOnly=true;columnsConfirmed=false;columnsFromModel=false;$('date-window').value='3';paintNav();showColumnEditor(false,'local');
     } finally { sampleLoading=false;demo.disabled=false; }
   });
 } else {
