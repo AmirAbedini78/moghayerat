@@ -30,6 +30,14 @@ body:has(.flow-dialog[open]){overflow:hidden}
 .bank-page .flow-report-audit{margin:.75rem 0 0;border-top:1px solid #d5e5ee;padding-top:.45rem}
 .bank-page .flow-help-steps{margin:.15rem 0;padding-inline-start:1.4rem}
 .bank-page .flow-help-steps>li{padding:.4rem .1rem;border-block-end:1px solid #e0edf3;color:#0c4f54}
+.bank-page .model-consent{align-items:flex-start;margin:.85rem 0 .2rem;padding:.7rem .8rem;border:1px solid #cfe4df;border-radius:.75rem;background:#f3faf8;color:#1d4548;font-size:.86rem;line-height:1.7}
+.bank-page .model-progress{margin:.55rem 0 0;padding:.7rem .85rem;border-radius:.75rem;background:#12343a;color:#fff;font-size:.86rem}
+.bank-page .upload-actions{display:flex;flex-wrap:wrap;gap:.4rem 1rem;justify-content:center;align-items:center}
+.bank-page .upload-actions .map-open,.bank-page .upload-actions .demo-link,.bank-page .upload-actions .flow-link{width:auto;margin:0}
+.bank-page .ask-thread{display:flex;flex-direction:column;gap:.45rem;margin:.2rem 0 .6rem;max-height:16rem;overflow:auto}
+.bank-page .ask-thread p{margin:0;padding:.55rem .7rem;border-radius:.7rem;font-size:.84rem;line-height:1.75;white-space:pre-wrap}
+.bank-page .ask-me{background:#e7f4f1;color:#12343a}
+.bank-page .ask-model{background:#fff;border:1px solid #d5e3e4;color:#1c3b50}
 .bank-page .flow-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin:.85rem 0 .35rem;padding:.45rem .7rem;background:#f4f9fb;border:1px solid #d3e4ec;border-radius:.75rem;font-size:.84rem}
 .bank-page .flow-nav ol{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:0;padding:0;list-style:none}
 .bank-page .flow-breadcrumb li{display:flex;align-items:center;gap:.25rem;color:#4a6577}

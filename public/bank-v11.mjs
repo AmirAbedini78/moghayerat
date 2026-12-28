@@ -47,16 +47,17 @@ const explanations={
   reference:'شناسهٔ پیگیری و مبلغ یکسان',date:'مبلغ و تاریخ یکسان',manual:'تأیید دستی',
   bank:'فقط بانک',book:'فقط دفتر',review:'نیازمند بررسی',model:'تطبیق مدل'
 };
-let view='upload', staleResult=false;
+let view='upload', staleResult=false, reading=false;
 function paintNav() {
   const nav=$('flow-nav');if(!nav)return;
-  const ready=['bank','book'].every(k=>files[k]?.config);
-  $('crumb-current').textContent=view==='result'?'نتیجهٔ مغایرت‌گیری':'بارگذاری فایل‌ها';
+  const ready=['bank','book'].every(k=>files[k]?.rows?.length);
+  $('crumb-current').textContent=view==='result'?'نتیجهٔ مغایرت‌گیری':reading?'خواندن مدل':'بارگذاری فایل‌ها';
   for(const step of nav.querySelectorAll('[data-step]')){
     const name=step.dataset.step;
-    step.disabled=name==='columns'?!ready:name==='result'?!result:false;
-    if(name===view)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
-    step.classList.toggle('is-done',name==='upload'?ready&&view!=='upload':name==='columns'?!!result:false);
+    step.disabled=name==='read'?!ready||reading:name==='result'?!result:false;
+    const current=name==='result'?view==='result':name==='read'?reading:view==='upload'&&!reading;
+    if(current)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');
+    step.classList.toggle('is-done',name==='upload'?ready&&(reading||view==='result'):name==='read'?!!result:false);
   }
 }
 function setView(next,push=true) {
@@ -75,8 +76,8 @@ function invalidate() {
   if($('file-review')?.open&&result){staleResult=true;return;}
   current=null; result=null; manual.clear();
   $('match-status').textContent='';
-  $('answer').hidden=true;
-  const assistant=$('result-assistant');if(assistant){assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';}
+  if($('answer'))$('answer').hidden=true;
+  const assistant=$('result-assistant');if(assistant){assistant.open=false;$('guide-answer').hidden=true;$('report-question').value='';if($('ask-thread'))$('ask-thread').replaceChildren();}
   setView('upload',false);
 }
 function stored(key,fallback) {
@@ -356,8 +357,9 @@ async function runModel(){
   if(!$('model-consent')?.checked){
     $('match-status').textContent='برای فرستادن محتوای فایل‌ها به مدل، رضایت را فعال کنید.';return false;
   }
-  const run=$('run');run.disabled=true;
+  const run=$('run');run.disabled=true;reading=true;paintNav();
   $('match-status').textContent='مدل در حال خواندن هر دو فایل و گرفتن مغایرت است…';
+  if($('model-progress'))$('model-progress').hidden=false;
   try{
     packedSheets={bank:packSheet(files.bank),book:packSheet(files.book)};
     const data=await modelPost('reconcile',{consent:true,...modelChoice(),bank:packedSheets.bank,book:packedSheets.book});
@@ -367,24 +369,29 @@ async function runModel(){
       files:['bank','book'].map(key=>files[key].name),columns:[],
       stats:{matched:result.matched.length,bankOpen:result.left.length,bookOpen:result.right.length,review:result.candidates.size,errors:current.bank.errors.length+current.book.errors.length,manual:0}};
     askHistory.length=0;
+    if($('ask-thread'))$('ask-thread').replaceChildren();
     draw();$('results').focus();
     $('match-status').textContent='';
     return true;
   }catch(error){
     $('match-status').textContent=error.message;return false;
-  }finally{run.disabled=false;}
+  }finally{reading=false;run.disabled=false;if($('model-progress'))$('model-progress').hidden=true;paintNav();}
 }
 async function askModel(question){
   const out=$('guide-answer');
   if(!question){out.textContent='سؤال خود را بنویسید.';out.hidden=false;return;}
   if(!result||!current){out.textContent='ابتدا مغایرت‌گیری را اجرا کنید.';out.hidden=false;return;}
   out.hidden=false;out.textContent='در حال پرسش از مدل…';
+  const thread=$('ask-thread');
+  if(thread){const mine=make('p',question,'ask-me');thread.append(mine);}
   try{
     const data=await modelPost('ask',{consent:true,...modelChoice(),question,history:askHistory.slice(-4),context:askContext(files,current,result,packedSheets)});
     askHistory.push({question,answer:data.answer});
     out.textContent=data.answer;
+    if(thread)thread.append(make('p',data.answer,'ask-model'));
+    out.hidden=true;
     $('report-question').value='';
-  }catch(error){out.textContent=error.message;}
+  }catch(error){out.textContent=error.message;out.hidden=false;}
   $('guide-source').hidden=true;
 }
 function start(moveFocus=true) {
@@ -434,6 +441,7 @@ function manualSelect(a) {
 let reportSelection=null;
 function draw() {
   const root=$('results');setView('result');
+  const assistant=$('result-assistant');if(assistant)assistant.open=true;
   reportSelection=null;
   const comparison=result.modelDifferences??comparisonRows(result,current);
   const header=make('div',undefined,'result-top');
@@ -718,7 +726,7 @@ if (bankTool) {
     else $('results').focus();
   });
   document.querySelectorAll('#flow-nav [data-step]').forEach(step=>step.addEventListener('click',()=>{
-    ({upload:openUploads,columns:()=>showColumnEditor(),result:openResults})[step.dataset.step]();
+    ({upload:openUploads,read:()=>runModel(),result:openResults})[step.dataset.step]();
   }));
   addEventListener('popstate',()=>{
     if(location.hash==='#result')setView('result',false);
@@ -871,7 +879,7 @@ if (!bankTool) $('clear-chat').addEventListener('click',()=>{
   $('clear-chat').hidden=true;
   $('consent').checked=false;
 });
-$('ask').addEventListener('click',async()=>{
+if ($('ask')) $('ask').addEventListener('click',async()=>{
   const answer=$('answer');
   function show(value) {answer.textContent=value;answer.hidden=false;}
   if (!$('consent').checked) {show('برای ارسال این درخواست، رضایت را فعال کنید.');return;}
